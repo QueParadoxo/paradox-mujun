@@ -1,0 +1,25 @@
+# Dependências e build
+node_modules
+dist
+dist-ssr
+*.local
+
+# Variáveis de ambiente (só o exemplo vai para o git)
+.env
+.env.*
+!.env.example
+
+# Prints locais de referência (não vão para o GitHub)
+referencias/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Editor / sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
