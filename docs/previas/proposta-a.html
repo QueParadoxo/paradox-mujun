@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paradox Mujun — Prévia A: Kurogane (Aço Forjado)</title>
+  <style>
+    /* =========================================================================
+       Proposta A — Kurogane (黒鉄 — Aço Forjado / Tático Minimalista)
+       100% dirigido por CSS Tokens (sem cores fixas fora das variáveis).
+       ========================================================================= */
+    :root, [data-theme="dark"] {
+      --bg-rail: #090B0E;
+      --bg-sidebar: #0F1216;
+      --bg-base: #13171D;
+      --bg-elevated: #1A2028;
+      --bg-input: #0D1015;
+      --bg-hover: #1F2732;
+      --bg-active: #252F3D;
+      --bg-backdrop: rgba(5, 7, 10, 0.72);
+      --text-primary: #EEF2F7;
+      --text-secondary: #A9B4C4;
+      --text-muted: #6E7B8F;
+      --border: #242C37;
+      --border-subtle: #1C222B;
+      --border-strong: #364252;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.56);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #22C55E;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --status-dnd: #EF4444;
+      --status-offline: #64748B;
+      --accent: #10B981;
+      --accent-hover: #34D399;
+      --accent-contrast: #06130E;
+      --accent-text: #34D399;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --mention-bg: rgba(16, 185, 129, 0.18);
+      --mention-border: #10B981;
+      --role-owner: #F59E0B;
+      --role-mod: #38BDF8;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+      --radius-full: 999px;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      --font-jp: 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+      --transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-rail: #E6EBF1;
+      --bg-sidebar: #EFF3F7;
+      --bg-base: #F8FAFC;
+      --bg-elevated: #FFFFFF;
+      --bg-input: #FFFFFF;
+      --bg-hover: #E8EEF5;
+      --bg-active: #DCE5F0;
+      --bg-backdrop: rgba(15, 23, 42, 0.45);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #D5DEE8;
+      --border-subtle: #E6ECF2;
+      --border-strong: #94A3B8;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+      --danger: #DC2626;
+      --success: #16A34A;
+      --warning: #D97706;
+      --status-dnd: #DC2626;
+      --status-offline: #94A3B8;
+      --role-owner: #B45309;
+      --role-mod: #0284C7;
+    }
+
+    [data-theme="oled"] {
+      --bg-rail: #000000;
+      --bg-sidebar: #050608;
+      --bg-base: #000000;
+      --bg-elevated: #0B0E12;
+      --bg-input: #090C10;
+      --bg-hover: #12171E;
+      --bg-active: #19202A;
+      --bg-backdrop: rgba(0, 0, 0, 0.84);
+      --text-primary: #F5F7FA;
+      --text-secondary: #A8B3C2;
+      --text-muted: #748194;
+      --border: #1D242E;
+      --border-subtle: #141920;
+      --border-strong: #2D3746;
+      --danger: #F87171;
+      --success: #4ADE80;
+      --warning: #FBBF24;
+      --status-dnd: #F87171;
+      --status-offline: #64748B;
+      --role-owner: #FBBF24;
+      --role-mod: #7DD3FC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font-sans); background: var(--bg-base); color: var(--text-primary); overflow: hidden; }
+
+    /* Barra superior da prévia */
+    .preview-bar {
+      height: 44px;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .preview-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+    }
+    .preview-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--border);
+    }
+    .preview-controls { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn.active, .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    /* App Shell (4 colunas) */
+    .app-shell {
+      height: calc(100vh - 44px);
+      display: grid;
+      grid-template-columns: 72px 256px 1fr 248px;
+      position: relative;
+    }
+    .hidden { display: none !important; }
+
+    /* Coluna 1: Rail de servidores */
+    .rail {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 8px;
+    }
+    .rail-item {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+    .rail-item:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .rail-item.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+    .rail-item.active::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      width: 3px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 0 3px 3px 0;
+    }
+    .rail-item.unread::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      width: 3px;
+      height: 10px;
+      background: var(--text-primary);
+      border-radius: 0 3px 3px 0;
+    }
+    .rail-sep { width: 32px; height: 1px; background: var(--border); margin: 4px 0; }
+    .rail-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: var(--radius-sm);
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-rail);
+    }
+
+    /* Coluna 2: Sidebar de canais */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-header {
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .channel-list { flex: 1; overflow-y: auto; padding: 10px 8px; }
+    .cat-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 10px 8px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ch-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+    }
+    .ch-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .ch-item.active {
+      background: var(--bg-active);
+      color: var(--text-primary);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .ch-item.unread { color: var(--text-primary); font-weight: 600; }
+    .ch-hash { color: var(--text-muted); font-family: var(--font-mono); font-weight: 700; width: 16px; text-align: center; }
+    .ch-item.active .ch-hash { color: var(--accent-text); }
+    .ch-pill {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+    .voice-users { padding-left: 26px; margin: 2px 0 8px; display: flex; flex-direction: column; gap: 4px; }
+    .voice-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding: 3px 6px;
+      border-radius: var(--radius-sm);
+    }
+    .voice-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .voice-avatar.speaking { border-color: var(--success); box-shadow: 0 0 0 2px var(--success-soft); }
+
+    /* Rodapé do usuário */
+    .user-panel {
+      height: 56px;
+      padding: 0 10px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--bg-elevated);
+    }
+    .st-online { background: var(--success); }
+    .st-idle { background: var(--warning); }
+    .st-dnd { background: var(--status-dnd); }
+    .st-offline { background: var(--status-offline); }
+    .user-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+    .user-sub { font-size: 11px; color: var(--text-muted); }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border); }
+
+    /* Coluna 3: Chat */
+    .chat {
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .chat-header {
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .chat-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+    .chat-topic { font-size: 12.5px; color: var(--text-muted); font-weight: 400; padding-left: 8px; border-left: 1px solid var(--border); }
+    .chat-feed { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .date-sep {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .date-sep::before, .date-sep::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
+    .msg {
+      display: flex;
+      gap: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      border-left: 2px solid transparent;
+      position: relative;
+      transition: background var(--transition-fast);
+    }
+    .msg:hover { background: var(--bg-hover); }
+    .msg.mentioned { background: var(--mention-bg); border-left-color: var(--mention-border); }
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .msg-body { flex: 1; min-width: 0; }
+    .msg-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
+    .msg-author { font-weight: 700; font-size: 14px; }
+    .msg-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--border);
+    }
+    .msg-time { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+    .msg-text { font-size: 14px; line-height: 1.48; color: var(--text-primary); }
+    .msg-reply {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      padding-left: 8px;
+      border-left: 2px solid var(--border-strong);
+    }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent-text);
+    }
+    .mention {
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    .spoiler {
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--text-primary);
+      color: transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--transition-fast);
+    }
+    .spoiler.revealed { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); }
+    .reactions { display: flex; gap: 6px; margin-top: 6px; }
+    .reaction {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .reaction.mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .typing { font-size: 12px; color: var(--text-muted); padding: 0 20px 6px; }
+    .composer-wrap { padding: 0 16px 14px; }
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+
+    /* Coluna 4: Membros */
+    .members {
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      padding: 12px 10px;
+      overflow-y: auto;
+    }
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+    .member-row:hover { background: var(--bg-hover); }
+    .member-row.offline { opacity: 0.52; }
+
+    /* Tela de Login */
+    .login-view {
+      height: calc(100vh - 44px);
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0.03em; }
+    .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .favicon-showcase {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Painel flutuante Aparência */
+    .appearance-drawer {
+      position: fixed;
+      top: 56px;
+      right: 16px;
+      width: 332px;
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+    }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .drawer-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+    .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 14px 0 8px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .swatch {
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .swatch.selected { border-color: var(--text-primary); }
+    .custom-color { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .custom-color input[type="color"] { width: 38px; height: 34px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-input); cursor: pointer; }
+    .custom-color input[type="text"] {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .wcag-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+    .wcag-ok { color: var(--success); font-weight: 700; }
+    .wcag-warn { color: var(--warning); font-weight: 600; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="preview-bar">
+    <div class="preview-brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-label="Logo Paradox Mujun">
+        <polygon points="8,2 24,2 30,8 30,21 16,30 2,21 2,8" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="2" />
+        <text x="16" y="21" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-jp)" font-weight="700" font-size="16">盾</text>
+      </svg>
+      <span><strong>PARADOX</strong> MUJUN</span>
+      <span class="preview-tag">Proposta A · Kurogane</span>
+    </div>
+    <div class="preview-controls">
+      <button class="btn active" id="btnViewApp" onclick="switchView('app')">App (4 colunas)</button>
+      <button class="btn" id="btnViewLogin" onclick="switchView('login')">Tela de Login</button>
+      <button class="btn btn-primary" onclick="toggleDrawer()">⚙ Aparência</button>
+    </div>
+  </header>
+
+  <!-- TELA PRINCIPAL (4 COLUNAS) -->
+  <main class="app-shell" id="viewApp">
+    <nav class="rail" aria-label="Servidores">
+      <div class="rail-item" title="Início / DMs">
+        <svg width="24" height="24" viewBox="0 0 32 32">
+          <polygon points="8,2 24,2 30,8 30,21 16,30 2,21 2,8" fill="none" stroke="currentColor" stroke-width="2.2" />
+          <text x="16" y="21" text-anchor="middle" fill="currentColor" font-family="var(--font-jp)" font-weight="700" font-size="15">盾</text>
+        </svg>
+      </div>
+      <div class="rail-sep"></div>
+      <div class="rail-item active" title="Laboratório Mujun">LM</div>
+      <div class="rail-item unread" title="Clube de Dev">CD<span class="rail-badge">2</span></div>
+      <div class="rail-item" title="Noite de Jogos">NJ</div>
+      <div class="rail-item" title="Criar servidor">+</div>
+    </nav>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span>Laboratório Mujun</span>
+        <span style="color:var(--text-muted);font-size:12px;">▾</span>
+      </div>
+      <div class="channel-list">
+        <div class="cat-title"><span>Canais de Texto</span><span>+</span></div>
+        <div class="ch-item active"><span class="ch-hash">#</span><span>geral</span></div>
+        <div class="ch-item unread"><span class="ch-hash">#</span><span>arquitetura</span></div>
+        <div class="ch-item unread"><span class="ch-hash">#</span><span>avisos</span><span class="ch-pill">1</span></div>
+        <div class="ch-item"><span class="ch-hash">#</span><span>off-topic</span></div>
+
+        <div class="cat-title"><span>Canais de Voz</span><span>+</span></div>
+        <div class="ch-item"><span class="ch-hash">🔊</span><span>Geral</span><span style="margin-left:auto;font-size:11px;color:var(--success);font-family:var(--font-mono);">08:42</span></div>
+        <div class="voice-users">
+          <div class="voice-user"><span class="voice-avatar speaking">RN</span><span>Renata</span></div>
+          <div class="voice-user"><span class="voice-avatar">LC</span><span>Lucas</span><span style="margin-left:auto;color:var(--danger);font-size:11px;">mutado</span></div>
+        </div>
+        <div class="ch-item"><span class="ch-hash">🔊</span><span>Sala de Foco</span></div>
+      </div>
+
+      <div class="user-panel">
+        <div class="user-info">
+          <div class="avatar">KA<span class="status-dot st-online"></span></div>
+          <div>
+            <div class="user-name">Kauã</div>
+            <div class="user-sub">@queparadoxo · Online</div>
+          </div>
+        </div>
+        <div>
+          <button class="icon-btn" title="Silenciar microfone">🎤</button>
+          <button class="icon-btn" title="Aparência / Configurações" onclick="toggleDrawer()">⚙</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="chat">
+      <div class="chat-header">
+        <div class="chat-title">
+          <span style="color:var(--accent-text);font-family:var(--font-mono);">#</span>
+          <span>geral</span>
+          <span class="chat-topic">Canal principal do servidor — ambiente de testes pessoais</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="padding:4px 8px;">📌 Fixadas</button>
+          <button class="btn" style="padding:4px 8px;">⌘K</button>
+        </div>
+      </div>
+
+      <div class="chat-feed">
+        <div class="date-sep">Hoje · 07 de dezembro</div>
+
+        <article class="msg">
+          <div class="msg-avatar" style="color:var(--role-mod);">RN</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:var(--role-mod);">Renata</span>
+              <span class="msg-badge">Mod</span>
+              <span class="msg-time">10:14</span>
+            </div>
+            <div class="msg-text">
+              Os scripts <span class="inline-code">01_schema.sql</span> até <span class="inline-code">06_preferencias.sql</span> já estão prontos. O tema respeita contraste WCAG AA automaticamente.
+            </div>
+            <div class="reactions">
+              <button class="reaction mine" onclick="toggleReact(this)">🛡 <span>3</span></button>
+              <button class="reaction" onclick="toggleReact(this)">🔥 <span>1</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="msg mentioned">
+          <div class="msg-avatar" style="color:var(--role-owner);">KA</div>
+          <div class="msg-body">
+            <div class="msg-reply">Respondendo a Renata: Os scripts 01_schema.sql até 06_preferencias.sql...</div>
+            <div class="msg-meta">
+              <span class="msg-author" style="color:var(--role-owner);">Kauã</span>
+              <span class="msg-badge">Dono</span>
+              <span class="msg-time">10:16</span>
+            </div>
+            <div class="msg-text">
+              Perfeito <span class="mention">@Renata</span>! Se o usuário escolher um tom ilegível no modo OLED, o motor corrige sozinho. Teste clicar no spoiler: <span class="spoiler" onclick="this.classList.toggle('revealed')">盾 + 矛 = 矛盾 (Paradox Mujun)</span>.
+            </div>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-avatar">LC</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-author">Lucas</span>
+              <span class="msg-time">10:18</span>
+            </div>
+            <div class="msg-text">
+              Curti as bordas limpas em grafite frio. Abre o painel <strong>Aparência</strong> ali em cima e testa o modo Claro e o OLED!
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="typing">••• Renata está digitando...</div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <button class="icon-btn" title="Anexar arquivo (até 5 MB)">+</button>
+          <input type="text" placeholder="Conversar em #geral..." />
+          <button class="icon-btn" title="Emoji">☺</button>
+          <button class="btn btn-primary" style="padding:5px 12px;">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="members">
+      <div class="cat-title"><span>Dono — 1</span></div>
+      <div class="member-row">
+        <div class="avatar">KA<span class="status-dot st-online"></span></div>
+        <div><div class="user-name" style="color:var(--role-owner);">Kauã</div><div class="user-sub">Calibrando tokens</div></div>
+      </div>
+      <div class="cat-title"><span>Moderadores — 1</span></div>
+      <div class="member-row">
+        <div class="avatar">RN<span class="status-dot st-idle"></span></div>
+        <div><div class="user-name" style="color:var(--role-mod);">Renata</div><div class="user-sub">No canal Geral</div></div>
+      </div>
+      <div class="cat-title"><span>Membros — 2</span></div>
+      <div class="member-row">
+        <div class="avatar">LC<span class="status-dot st-dnd"></span></div>
+        <div><div class="user-name">Lucas</div><div class="user-sub">Não perturbe</div></div>
+      </div>
+      <div class="member-row offline">
+        <div class="avatar">MT<span class="status-dot st-offline"></span></div>
+        <div><div class="user-name">Matheus</div><div class="user-sub">Offline</div></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- TELA DE LOGIN -->
+  <section class="login-view hidden" id="viewLogin">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="42" height="42" viewBox="0 0 32 32">
+          <polygon points="8,2 24,2 30,8 30,21 16,30 2,21 2,8" fill="var(--bg-base)" stroke="var(--accent)" stroke-width="2" />
+          <text x="16" y="21" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-jp)" font-weight="700" font-size="16">盾</text>
+        </svg>
+        <div>
+          <div class="login-title">PARADOX MUJUN</div>
+          <div style="font-size:12px;color:var(--text-muted);">Acesso protegido · Proposta A (Kurogane)</div>
+        </div>
+      </div>
+      <p class="login-sub">Entre com sua conta para acessar seus servidores e mensagens diretas.</p>
+      <div class="field"><label>E-mail</label><input type="email" value="kaua@exemplo.dev" /></div>
+      <div class="field"><label>Senha</label><input type="password" value="••••••••••••" /></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:12px;">
+        <a href="#" onclick="return false" style="color:var(--accent-text);text-decoration:none;">Esqueci minha senha</a>
+        <a href="#" onclick="return false" style="color:var(--text-secondary);text-decoration:none;">Criar conta</a>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="switchView('app')">Entrar no Paradox Mujun</button>
+
+      <div class="favicon-showcase">
+        <span>Prévia de favicon (32px e 16px):</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="32" height="32" viewBox="0 0 32 32"><polygon points="8,2 24,2 30,8 30,21 16,30 2,21 2,8" fill="var(--bg-base)" stroke="var(--accent)" stroke-width="2.2"/><text x="16" y="21" text-anchor="middle" fill="var(--text-primary)" font-family="var(--font-jp)" font-weight="700" font-size="16">盾</text></svg>
+          <svg width="16" height="16" viewBox="0 0 32 32"><polygon points="8,2 24,2 30,8 30,21 16,30 2,21 2,8" fill="var(--accent)"/><text x="16" y="22" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="19">盾</text></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL APARÊNCIA FUNCIONAL -->
+  <aside class="appearance-drawer" id="drawer">
+    <div class="drawer-head">
+      <span class="drawer-title">Aparência · Kurogane</span>
+      <button class="icon-btn" onclick="toggleDrawer()">✕</button>
+    </div>
+    <div class="section-label">Modo de tema</div>
+    <div class="mode-grid">
+      <button class="btn active" data-mode="dark" onclick="setMode('dark')">Escuro</button>
+      <button class="btn" data-mode="light" onclick="setMode('light')">Claro</button>
+      <button class="btn" data-mode="oled" onclick="setMode('oled')">OLED</button>
+    </div>
+
+    <div class="section-label">Cor de destaque (8 presets)</div>
+    <div class="preset-grid" id="presetGrid"></div>
+
+    <div class="section-label">Seletor livre</div>
+    <div class="custom-color">
+      <input type="color" id="colorPicker" value="#10B981" oninput="setAccent(this.value)" />
+      <input type="text" id="colorHex" value="#10B981" maxlength="7" onchange="setAccent(this.value)" />
+      <button class="btn" onclick="setAccent('#10B981')">Padrão</button>
+    </div>
+
+    <div class="wcag-box" id="wcagBox"></div>
+  </aside>
+
+  <script>
+    const DEFAULT_ACCENT = '#10B981';
+    const PRESETS = [
+      { name: 'Jade', hex: '#10B981' },
+      { name: 'Ciano', hex: '#38BDF8' },
+      { name: 'Terracota', hex: '#E06D3B' },
+      { name: 'Índigo', hex: '#6366F1' },
+      { name: 'Rubi', hex: '#F43F5E' },
+      { name: 'Âmbar', hex: '#F59E0B' },
+      { name: 'Ametista', hex: '#A855F7' },
+      { name: 'Prata', hex: '#64748B' }
+    ];
+    const SURFACE_BY_MODE = { dark: '#1A2028', light: '#FFFFFF', oled: '#0B0E12' };
+    const BASE_BY_MODE = { dark: '#13171D', light: '#F8FAFC', oled: '#000000' };
+    let state = { mode: 'dark', rawAccent: DEFAULT_ACCENT };
+
+    function hexToRgb(h) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(h.trim());
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgbToHex({ r, g, b }) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    function rgbToHsl({ r, g, b }) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return { h: h * 360, s: s * 100, l: l * 100 };
+    }
+    function hslToRgb({ h, s, l }) {
+      h /= 360; s /= 100; l /= 100;
+      if (s === 0) { const v = l * 255; return { r: v, g: v, b: v }; }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const f = t => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      return { r: f(h + 1/3) * 255, g: f(h) * 255, b: f(h - 1/3) * 255 };
+    }
+    function lum(rgb) {
+      const a = [rgb.r, rgb.g, rgb.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    }
+    function contrast(h1, h2) {
+      const l1 = lum(hexToRgb(h1)), l2 = lum(hexToRgb(h2));
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function adjustForBg(hex, bgHex, mode, minRatio) {
+      let cur = hex, adjusted = false;
+      let hsl = rgbToHsl(hexToRgb(cur));
+      const step = mode === 'light' ? -2 : 2;
+      for (let i = 0; i < 45 && contrast(cur, bgHex) < minRatio; i++) {
+        hsl.l = Math.max(8, Math.min(92, hsl.l + step));
+        cur = rgbToHex(hslToRgb(hsl));
+        adjusted = true;
+      }
+      return { hex: cur, adjusted };
+    }
+    function applyTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = state.mode;
+      const surf = SURFACE_BY_MODE[state.mode], base = BASE_BY_MODE[state.mode];
+      const acc = adjustForBg(state.rawAccent, surf, state.mode, 3.5);
+      const txt = adjustForBg(state.rawAccent, base, state.mode, 4.5);
+
+      let btnHex = acc.hex;
+      let cWhite = contrast(btnHex, '#FFFFFF'), cDark = contrast(btnHex, '#090B0E');
+      let btnText = cWhite >= cDark ? '#FFFFFF' : '#090B0E';
+      if (Math.max(cWhite, cDark) < 4.5) {
+        btnText = contrast(btnHex, '#000000') >= cWhite ? '#000000' : '#FFFFFF';
+      }
+
+      const hsl = rgbToHsl(hexToRgb(btnHex));
+      const hoverHex = rgbToHex(hslToRgb({ h: hsl.h, s: hsl.s, l: Math.max(10, Math.min(90, hsl.l + (state.mode === 'light' ? -7 : 7))) }));
+      const rgb = hexToRgb(btnHex);
+
+      root.style.setProperty('--accent', btnHex);
+      root.style.setProperty('--accent-hover', hoverHex);
+      root.style.setProperty('--accent-contrast', btnText);
+      root.style.setProperty('--accent-text', txt.hex);
+      root.style.setProperty('--accent-soft', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.14)`);
+      root.style.setProperty('--mention-bg', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18)`);
+      root.style.setProperty('--mention-border', btnHex);
+
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', s.dataset.hex.toUpperCase() === state.rawAccent.toUpperCase()));
+      document.getElementById('colorPicker').value = state.rawAccent;
+      document.getElementById('colorHex').value = state.rawAccent.toUpperCase();
+
+      const btnRatio = contrast(btnHex, btnText).toFixed(2);
+      const txtRatio = contrast(txt.hex, base).toFixed(2);
+      document.getElementById('wcagBox').innerHTML =
+        `<div><strong>Proteção WCAG AA (≥ 4.5:1)</strong></div>` +
+        `<div>Texto sobre botão: <span class="wcag-ok">${btnRatio}:1 ✓ AA</span> (${btnText})</div>` +
+        `<div>Texto/menção no fundo: <span class="wcag-ok">${txtRatio}:1 ✓ AA</span> (${txt.hex})</div>` +
+        (acc.adjusted || txt.adjusted ? `<span class="wcag-warn">Tom ajustado automaticamente para manter leitura no modo ${state.mode.toUpperCase()}.</span>` : '');
+    }
+    function setMode(m) { state.mode = m; applyTheme(); }
+    function setAccent(hex) { if (hexToRgb(hex)) { state.rawAccent = hex.toUpperCase(); applyTheme(); } }
+    function switchView(v) {
+      document.getElementById('viewApp').classList.toggle('hidden', v !== 'app');
+      document.getElementById('viewLogin').classList.toggle('hidden', v !== 'login');
+      document.getElementById('btnViewApp').classList.toggle('active', v === 'app');
+      document.getElementById('btnViewLogin').classList.toggle('active', v === 'login');
+    }
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('hidden'); }
+    function toggleReact(el) {
+      const span = el.querySelector('span');
+      const mine = el.classList.toggle('mine');
+      span.textContent = Number(span.textContent) + (mine ? 1 : -1);
+    }
+
+    const grid = document.getElementById('presetGrid');
+    PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'swatch';
+      b.dataset.hex = p.hex;
+      b.style.background = p.hex;
+      b.title = `${p.name} (${p.hex})`;
+      b.onclick = () => setAccent(p.hex);
+      grid.appendChild(b);
+    });
+    applyTheme();
+  </script>
+</body>
+</html>

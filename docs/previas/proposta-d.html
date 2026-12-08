@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paradox Mujun — Prévia D: Obsidiana Nocturne (Oficial)</title>
+  <style>
+    /* =========================================================================
+       Proposta D — Obsidiana Nocturne (Identidade Oficial do Paradox Mujun)
+       Destaque padrão: D2 Violeta (#7C3AED | hover #6D28D9 | texto #B794FF)
+       100% CSS Tokens · 100% offline · Sem assets ou cores do Discord.
+       ========================================================================= */
+    :root, [data-theme="dark"] {
+      --bg-rail: #060608;
+      --bg-sidebar: #09090b;
+      --bg-right: #070709;
+      --bg-header: #050507;
+      --bg-base: #000000;
+      --bg-elevated: #0d0d11;
+      --bg-surface: #111115;
+      --bg-input: #101014;
+      --bg-hover: #141418;
+      --bg-active: #1c1c24;
+      --bg-backdrop: rgba(0, 0, 0, 0.80);
+
+      --text-primary: #f2f3f5;
+      --text-normal: #dbdee1;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --border: #16161a;
+      --border-subtle: #1d1d24;
+      --border-strong: #262630;
+      --scroll-thumb: #1e1e24;
+      --scroll-thumb-hover: #2e2e38;
+
+      --spoiler-bg: #27272f;
+      --spoiler-hover: #32323d;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.55);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.72);
+      --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.85);
+
+      --user-card-bg: linear-gradient(125deg, rgba(16, 16, 20, 0.96) 0%, rgba(46, 16, 60, 0.72) 65%, rgba(124, 34, 145, 0.55) 100%);
+      --user-card-border: rgba(168, 85, 247, 0.25);
+      --user-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --user-card-sub: rgba(233, 213, 255, 0.78);
+      --user-card-dot-border: #120b18;
+
+      --avatar-gradient: linear-gradient(135deg, #a855f7 0%, #c026d3 100%);
+
+      /* Destaque padrão: D2 Violeta Mujun (#7C3AED) */
+      --accent: #7C3AED;
+      --accent-hover: #6D28D9;
+      --accent-contrast: #FFFFFF;
+      --accent-text: #B794FF;
+      --accent-soft: rgba(124, 58, 237, 0.16);
+      --accent-glow: 0 8px 20px rgba(124, 58, 237, 0.28);
+      --mention-bg: rgba(124, 58, 237, 0.15);
+      --mention-border: #7C3AED;
+
+      /* Cores de estado próprias */
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --status-dnd: #F43F5E;
+      --danger: #E11D48;
+      --danger-soft: rgba(225, 29, 72, 0.16);
+      --status-offline: #71717A;
+
+      --role-owner: #F59E0B;
+      --role-mod: #C084FC;
+
+      /* Escala de cantos fiel ao app antigo */
+      --radius-item: 6px;
+      --radius-control: 8px;
+      --radius-card: 12px;
+      --radius-server: 14px;
+      --radius-modal: 16px;
+      --radius-full: 999px;
+
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-jp: 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+      --transition-fast: 150ms ease;
+    }
+
+    [data-theme="oled"] {
+      --bg-rail: #000000;
+      --bg-sidebar: #000000;
+      --bg-right: #000000;
+      --bg-header: #000000;
+      --bg-base: #000000;
+      --bg-elevated: #08080b;
+      --bg-surface: #0c0c10;
+      --bg-input: #09090d;
+      --bg-hover: #111116;
+      --bg-active: #181820;
+      --bg-backdrop: rgba(0, 0, 0, 0.88);
+      --text-primary: #f5f6f8;
+      --text-normal: #e4e6ea;
+      --border: #16161a;
+      --border-subtle: #1b1b22;
+      --border-strong: #262630;
+      --spoiler-bg: #1e1e26;
+      --spoiler-hover: #292934;
+      --user-card-bg: linear-gradient(125deg, rgba(0, 0, 0, 0.98) 0%, rgba(46, 16, 60, 0.62) 68%, rgba(124, 34, 145, 0.42) 100%);
+      --user-card-dot-border: #050208;
+      --danger: #F43F5E;
+    }
+
+    [data-theme="light"] {
+      --bg-rail: #ececf2;
+      --bg-sidebar: #f4f4f8;
+      --bg-right: #f7f7fa;
+      --bg-header: #fafafc;
+      --bg-base: #ffffff;
+      --bg-elevated: #ffffff;
+      --bg-surface: #f4f4f8;
+      --bg-input: #f4f4f8;
+      --bg-hover: #eaeaf2;
+      --bg-active: #e1e1ec;
+      --bg-backdrop: rgba(17, 17, 24, 0.45);
+      --text-primary: #111118;
+      --text-normal: #27272a;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --border: #e4e4ec;
+      --border-subtle: #ededf4;
+      --border-strong: #cfcfda;
+      --scroll-thumb: #d4d4df;
+      --scroll-thumb-hover: #b8b8c8;
+      --spoiler-bg: #d4d4df;
+      --spoiler-hover: #c4c4d2;
+      --shadow-sm: 0 2px 6px rgba(17, 17, 24, 0.06);
+      --shadow-md: 0 10px 24px rgba(17, 17, 24, 0.10);
+      --shadow-lg: 0 20px 44px rgba(17, 17, 24, 0.14);
+      --user-card-bg: linear-gradient(125deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 232, 255, 0.92) 65%, rgba(233, 213, 255, 0.85) 100%);
+      --user-card-border: rgba(168, 85, 247, 0.30);
+      --user-card-shadow: 0 6px 20px rgba(88, 28, 135, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --user-card-sub: #6b21a8;
+      --user-card-dot-border: #f5ecff;
+      --success: #059669;
+      --warning: #D97706;
+      --status-dnd: #E11D48;
+      --danger: #BE123C;
+      --status-offline: #94A3B8;
+      --role-owner: #B45309;
+      --role-mod: #7E22CE;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-sans); }
+    html, body {
+      height: 100%;
+      background: var(--bg-base);
+      color: var(--text-normal);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+    .lucide {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* Barra superior apenas para navegar na prévia (não faz parte do app) */
+    .preview-bar {
+      height: 44px;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .preview-brand { display: flex; align-items: center; gap: 10px; color: var(--text-primary); font-weight: 600; letter-spacing: -0.015em; }
+    .soft-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+    }
+    .preview-controls { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-normal);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+    .btn:hover { background: var(--bg-active); color: var(--text-primary); border-color: var(--border-strong); }
+    .btn.active, .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #FFFFFF; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Shell de 4 colunas */
+    .app-shell {
+      height: calc(100vh - 44px);
+      display: grid;
+      grid-template-columns: 72px 256px 1fr 272px;
+    }
+    .hidden { display: none !important; }
+
+    /* 1. Barra de servidores (72px) */
+    .rail {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .server-pill {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: border-radius 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+    .server-pill:hover, .server-pill.active { border-radius: var(--radius-server); }
+    .server-pill:hover { background: var(--bg-active); border-color: var(--border-strong); }
+    .server-pill.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+      box-shadow: var(--accent-glow);
+    }
+    .server-pill.active::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      width: 3px;
+      height: 30px;
+      border-radius: 0 4px 4px 0;
+      background: var(--text-primary);
+    }
+    .server-pill.unread::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      width: 3px;
+      height: 8px;
+      border-radius: 0 4px 4px 0;
+      background: var(--text-primary);
+    }
+    .server-pill.add-btn { color: var(--success); }
+    .server-pill.add-btn:hover { background: var(--success); color: #ffffff; border-color: transparent; }
+    .rail-sep { width: 32px; height: 1px; background: var(--border-subtle); margin: 2px 0; flex-shrink: 0; }
+    .rail-badge {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-rail);
+    }
+
+    /* 2. Barra de canais / DMs (256px) */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-header {
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .sidebar-header:hover { background: var(--bg-surface); }
+    .sidebar-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.015em; }
+    .channel-list { flex: 1; overflow-y: auto; padding: 12px 8px; display: flex; flex-direction: column; gap: 18px; }
+    .quick-actions { display: flex; flex-direction: column; gap: 2px; }
+    .quick-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: var(--radius-item);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .quick-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .quick-btn .lucide { color: var(--text-muted); }
+
+    .section-head {
+      padding: 0 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .ch-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-item);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .ch-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .ch-item.active { background: var(--bg-active); color: var(--text-primary); font-weight: 600; }
+    .ch-item.unread { color: var(--text-primary); font-weight: 600; }
+    .ch-icon { color: var(--text-muted); display: inline-flex; }
+    .ch-item.active .ch-icon { color: var(--accent-text); }
+    .ch-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .voice-users { padding-left: 26px; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 5px; }
+    .voice-user { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); }
+    .mini-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--avatar-gradient);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-avatar.speaking { box-shadow: 0 0 0 2px var(--success), 0 0 0 4px var(--success-soft); }
+
+    /* Card do Perfil (.user-card-glow) */
+    .user-card-glow {
+      margin: 0 8px 10px;
+      padding: 8px;
+      border-radius: var(--radius-card);
+      background: var(--user-card-bg);
+      border: 1px solid var(--user-card-border);
+      box-shadow: var(--user-card-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .user-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--avatar-gradient);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+    .status-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--bg-right);
+    }
+    .user-card-glow .status-dot { border-color: var(--user-card-dot-border); }
+    .st-online { background: var(--success); }
+    .st-idle { background: var(--warning); }
+    .st-dnd { background: var(--status-dnd); }
+    .st-offline { background: var(--status-offline); }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-card-glow .user-sub { color: var(--user-card-sub); }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-item);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .user-card-glow .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* 3. Área central de chat */
+    .chat { background: var(--bg-base); display: flex; flex-direction: column; min-height: 0; }
+    .chat-header {
+      height: 48px;
+      padding: 0 16px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .chat-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .chat-topic { font-size: 12.5px; font-weight: 400; color: var(--text-muted); padding-left: 10px; border-left: 1px solid var(--border-subtle); }
+    .chat-feed { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .date-sep { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .date-sep::before, .date-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .msg {
+      display: flex;
+      gap: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-control);
+      border-left: 2px solid transparent;
+      transition: background var(--transition-fast);
+    }
+    .msg:hover { background: var(--bg-hover); }
+    .msg.mentioned { background: var(--mention-bg); border-left-color: var(--mention-border); }
+    .msg-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--avatar-gradient);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-avatar.alt { background: var(--bg-active); border: 1px solid var(--border-strong); color: var(--text-primary); }
+    .msg-body { flex: 1; min-width: 0; }
+    .msg-reply { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; padding-left: 8px; border-left: 2px solid var(--border-strong); }
+    .msg-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .msg-author { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .msg-time { font-size: 11px; color: var(--text-muted); }
+    .msg-text { font-size: 14px; line-height: 1.48; color: var(--text-normal); }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-text);
+    }
+    .mention { padding: 1px 5px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+    /* Spoiler corrigido: bloco cinza-escuro coerente com o tema */
+    .spoiler {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--spoiler-bg);
+      color: transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .spoiler:hover:not(.revealed) { background: var(--spoiler-hover); }
+    .spoiler.revealed {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .reactions { display: flex; gap: 6px; margin-top: 6px; }
+    .reaction {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-item);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .reaction:hover { background: var(--bg-active); }
+    .reaction.mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+    .typing { font-size: 11.5px; color: var(--text-muted); padding: 0 24px 6px; }
+    .composer-wrap { padding: 0 16px 16px; }
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 9px 14px;
+      transition: border-color var(--transition-fast);
+    }
+    .composer:focus-within { border-color: var(--accent); }
+    .composer input { flex: 1; background: transparent; border: none; outline: none; color: var(--text-primary); font-size: 14px; }
+    .composer input::placeholder { color: var(--text-muted); }
+
+    /* 4. Barra lateral direita (Membros) */
+    .right-panel {
+      background: var(--bg-right);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .right-header {
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .members-body { flex: 1; overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 16px; }
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-item);
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    .member-row:hover { background: var(--bg-hover); }
+    .member-row.offline { opacity: 0.48; }
+    .member-name-row { display: flex; align-items: center; gap: 6px; }
+
+    /* Tela de Login */
+    .login-view {
+      height: calc(100vh - 44px);
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      width: min(420px, 100%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-modal);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .logo-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-server);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-jp);
+      font-weight: 700;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .login-title { font-size: 20px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+    .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+    .field textarea { resize: vertical; min-height: 76px; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); }
+    .favicon-showcase {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       TELA DE CONFIGURAÇÕES DO USUÁRIO (TELA INTEIRA POR CIMA DO APP)
+       ========================================================================= */
+    .settings-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-base);
+      display: grid;
+      grid-template-columns: minmax(230px, 28%) 1fr;
+    }
+    .settings-nav-wrap {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      overflow-y: auto;
+      padding: 48px 16px 32px;
+    }
+    .settings-nav {
+      width: 212px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .settings-cat {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 12px 10px 6px;
+    }
+    .settings-cat:first-child { padding-top: 0; }
+    .settings-nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-item);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .settings-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .settings-nav-item.active { background: var(--bg-active); color: var(--text-primary); font-weight: 600; }
+    .settings-nav-item.danger { color: var(--danger); }
+    .settings-nav-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
+    .settings-sep { height: 1px; background: var(--border-subtle); margin: 10px 6px; }
+
+    .settings-main-wrap {
+      position: relative;
+      background: var(--bg-base);
+      overflow-y: auto;
+      padding: 48px 40px 64px;
+    }
+    .settings-main {
+      max-width: 740px;
+      position: relative;
+    }
+    .settings-close-box {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 70;
+    }
+    .settings-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    .settings-close-btn:hover { background: var(--bg-active); color: var(--text-primary); border-color: var(--text-secondary); }
+    .settings-close-hint { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.08em; }
+
+    .mobile-back-btn { display: none; margin-bottom: 16px; }
+
+    .settings-title { font-size: 20px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 6px; }
+    .settings-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 22px; }
+    .settings-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .settings-card-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 12px; }
+
+    /* Minha conta */
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .account-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .account-row:first-child { padding-top: 0; }
+    .account-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; }
+    .account-val { font-size: 14px; color: var(--text-primary); font-weight: 500; }
+
+    /* Perfil (editor + prévia ao vivo) */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 20px;
+      align-items: start;
+    }
+    .profile-preview-card {
+      border-radius: var(--radius-modal);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 12px;
+    }
+    .pv-banner { height: 84px; background: var(--accent); position: relative; }
+    .pv-body { padding: 0 16px 16px; }
+    .pv-avatar-wrap {
+      margin-top: -34px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .pv-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--avatar-gradient);
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid var(--bg-elevated);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .pv-avatar .status-dot { width: 16px; height: 16px; border-width: 3px; border-color: var(--bg-elevated); }
+    .pv-status-bubble {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      padding: 5px 9px;
+      font-size: 11.5px;
+      color: var(--text-normal);
+      max-width: 170px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pv-name { font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .pv-handle { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .pv-bio-box {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-normal);
+      white-space: pre-wrap;
+    }
+
+    /* Aparência: 3 quadrados de tema */
+    .theme-squares {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .theme-square {
+      border-radius: var(--radius-card);
+      border: 2px solid var(--border-subtle);
+      background: var(--bg-surface);
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      position: relative;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+    .theme-square:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .theme-square.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .theme-swatch-box {
+      height: 62px;
+      border-radius: var(--radius-control);
+      border: 1px solid rgba(128, 128, 145, 0.25);
+      display: grid;
+      grid-template-columns: 16px 32px 1fr;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .theme-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .theme-square.selected .theme-check { display: flex; }
+    .theme-sq-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .theme-sq-sub { font-size: 11px; color: var(--text-muted); }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+    .swatch {
+      height: 36px;
+      border-radius: var(--radius-control);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: transform var(--transition-fast);
+    }
+    .swatch:hover { transform: scale(1.06); }
+    .swatch.selected { border-color: var(--text-primary); }
+    .custom-color { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .custom-color input[type="color"] {
+      width: 40px;
+      height: 36px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-control);
+      background: var(--bg-base);
+      cursor: pointer;
+    }
+    .custom-color input[type="text"] {
+      width: 112px;
+      padding: 8px 10px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .wcag-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .wcag-ok { color: var(--success); font-weight: 700; }
+    .wcag-warn { color: var(--warning); font-weight: 600; display: block; margin-top: 3px; }
+
+    /* Prévia ao vivo de 2 mensagens dentro de Aparência */
+    .live-chat-preview {
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Switch acessível */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .switch {
+      width: 44px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background: var(--bg-active);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform var(--transition-fast);
+    }
+    .switch.on { background: var(--accent); border-color: var(--accent); }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* Slider de voz */
+    .range-input { width: 100%; accent-color: var(--accent); }
+
+    /* Responsivo (celular): menu lateral vira lista e cada seção abre com Voltar */
+    @media (max-width: 768px) {
+      .app-shell { grid-template-columns: 72px 1fr; }
+      .sidebar, .right-panel { display: none; }
+      .settings-overlay { grid-template-columns: 1fr; }
+      .settings-nav-wrap { justify-content: stretch; padding: 64px 16px 32px; border-right: none; }
+      .settings-nav { width: 100%; }
+      .settings-main-wrap { padding: 60px 18px 48px; }
+      .settings-overlay[data-mobile-view="menu"] .settings-main-wrap { display: none; }
+      .settings-overlay[data-mobile-view="content"] .settings-nav-wrap { display: none; }
+      .settings-overlay[data-mobile-view="content"] .mobile-back-btn { display: inline-flex; }
+      .profile-grid { grid-template-columns: 1fr; }
+      .preset-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra apenas para alternar entre telas na prévia (não faz parte do app) -->
+  <header class="preview-bar">
+    <div class="preview-brand">
+      <div style="width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--accent-contrast);display:flex;align-items:center;justify-content:center;font-family:var(--font-jp);font-weight:700;font-size:15px;box-shadow:var(--accent-glow);">盾</div>
+      <span>Paradox Mujun</span>
+      <span class="soft-badge">Prévia · Proposta D</span>
+    </div>
+    <div class="preview-controls">
+      <button class="btn active" id="btnViewApp" onclick="switchView('app')">App (4 colunas)</button>
+      <button class="btn" id="btnViewLogin" onclick="switchView('login')">Tela de Login</button>
+    </div>
+  </header>
+
+  <!-- APP PRINCIPAL (4 COLUNAS) -->
+  <main class="app-shell" id="viewApp">
+    <!-- 1. BARRA DE SERVIDORES -->
+    <nav class="rail" aria-label="Servidores">
+      <button id="rail-home" class="server-pill" title="Paradox Mujun — Início &amp; DMs" onclick="switchSpace('dm')" style="font-family:var(--font-jp);font-size:21px;">
+        盾
+        <span class="rail-badge">2</span>
+      </button>
+
+      <div class="rail-sep"></div>
+
+      <button id="rail-srv1" class="server-pill active" title="Laboratório Mujun" onclick="switchSpace('server')">LM</button>
+      <button class="server-pill unread" title="Clube de Dev" onclick="switchSpace('server')">CD</button>
+      <button class="server-pill" title="Noite de Jogos" onclick="switchSpace('server')">NJ</button>
+
+      <button class="server-pill add-btn" title="Criar novo servidor">
+        <svg class="lucide" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </nav>
+
+    <!-- 2. BARRA DE CANAIS / DMs -->
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div class="sidebar-title">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></span>
+          <span id="sidebarTitleText">Laboratório Mujun</span>
+        </div>
+        <svg class="lucide" style="color:var(--text-secondary);" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </header>
+
+      <div class="channel-list" id="serverChannelsPane">
+        <div class="quick-actions">
+          <button class="quick-btn">
+            <svg class="lucide" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/></svg>
+            <span>Configurar Servidor</span>
+          </button>
+          <button class="quick-btn">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Cargos e Permissões</span>
+          </button>
+          <button class="quick-btn">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+            <span>Convidar pessoas</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span>Canais de Texto</span>
+            <svg class="lucide" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div class="ch-item active">
+            <span class="ch-icon"><svg class="lucide" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span>
+            <span>geral</span>
+          </div>
+          <div class="ch-item unread">
+            <span class="ch-icon"><svg class="lucide" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span>
+            <span>arquitetura</span>
+          </div>
+          <div class="ch-item unread">
+            <span class="ch-icon"><svg class="lucide" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span>
+            <span>avisos</span>
+            <span class="ch-badge">1</span>
+          </div>
+          <div class="ch-item">
+            <span class="ch-icon"><svg class="lucide" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg></span>
+            <span>off-topic</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span>Canais de Voz</span>
+            <svg class="lucide" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div class="ch-item">
+            <span class="ch-icon" style="color:var(--success);"><svg class="lucide" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+            <span>Geral</span>
+            <span style="margin-left:auto;font-size:11px;color:var(--success);font-family:var(--font-mono);">12:04</span>
+          </div>
+          <div class="voice-users">
+            <div class="voice-user"><span class="mini-avatar speaking">RN</span><span>Renata</span></div>
+            <div class="voice-user">
+              <span class="mini-avatar" style="background:var(--bg-active);">LC</span>
+              <span>Lucas</span>
+              <svg class="lucide" style="width:13px;height:13px;margin-left:auto;color:var(--danger);" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            </div>
+          </div>
+          <div class="ch-item">
+            <span class="ch-icon"><svg class="lucide" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span>
+            <span>Sala de Foco</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de DMs & Amigos -->
+      <div class="channel-list hidden" id="dmListPane">
+        <div class="quick-actions">
+          <button class="quick-btn" style="background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--text-muted);font-size:12px;">
+            <svg class="lucide" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Encontrar conversa (Ctrl+K)</span>
+          </button>
+          <button class="quick-btn" style="margin-top:4px;">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Amigos</span>
+            <span class="ch-badge">2</span>
+          </button>
+        </div>
+        <div>
+          <div class="section-head"><span>Mensagens Diretas</span><span>+</span></div>
+          <div class="ch-item active">
+            <div class="avatar avatar-sm">RN<span class="status-dot st-online" style="border-color:var(--bg-active);"></span></div>
+            <div style="min-width:0;"><div class="user-name">Renata</div><div class="user-sub">Disponível</div></div>
+          </div>
+          <div class="ch-item">
+            <div class="avatar avatar-sm" style="background:var(--bg-active);color:var(--text-primary);">LC<span class="status-dot st-dnd" style="border-color:var(--bg-sidebar);"></span></div>
+            <div style="min-width:0;"><div class="user-name">Lucas</div><div class="user-sub">Não perturbe</div></div>
+          </div>
+          <div class="ch-item">
+            <div class="avatar avatar-sm" style="background:var(--bg-active);color:var(--text-primary);">MT<span class="status-dot st-offline" style="border-color:var(--bg-sidebar);"></span></div>
+            <div style="min-width:0;"><div class="user-name">Matheus</div><div class="user-sub">Offline</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card do Usuário (.user-card-glow) — Engrenagem abre Configurações -->
+      <div class="user-card-glow">
+        <div class="user-info" onclick="openSettings('perfil')" title="Abrir Perfil">
+          <div class="avatar" id="sidebarAvatar">K<span class="status-dot st-online" id="sidebarStatusDot"></span></div>
+          <div style="min-width:0;">
+            <div class="user-name" id="sidebarDisplayName">Kauã</div>
+            <div class="user-sub" id="sidebarStatusLabel">@queparadoxo · Online</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:2px;">
+          <button class="icon-btn" title="Silenciar microfone">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </button>
+          <button class="icon-btn" title="Desativar áudio">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+          </button>
+          <button class="icon-btn" title="Configurações do usuário" onclick="openSettings('aparencia')">
+            <svg class="lucide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 3. ÁREA CENTRAL DE CHAT -->
+    <section class="chat">
+      <header class="chat-header">
+        <div class="chat-title">
+          <svg class="lucide" style="color:var(--text-muted);" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+          <span id="chatHeaderTitle">geral</span>
+          <span class="chat-topic" id="chatHeaderTopic">Espaço principal do Paradox Mujun</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="icon-btn" title="Mensagens fixadas">
+            <svg class="lucide" viewBox="0 0 24 24"><line x1="12" x2="12" y1="17" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+          </button>
+          <button class="icon-btn" title="Troca rápida (Ctrl+K)">
+            <svg class="lucide" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <button class="icon-btn" title="Mostrar/ocultar membros" onclick="document.getElementById('rightPanel').classList.toggle('hidden')">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-feed">
+        <div class="date-sep">Hoje · 07 de dezembro</div>
+
+        <article class="msg">
+          <div class="msg-avatar">RN</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:var(--role-mod);">Renata</span>
+              <span class="soft-badge">MOD</span>
+              <span class="msg-time">14:18</span>
+            </div>
+            <div class="msg-text">
+              O destaque padrão agora é o <strong>Violeta Mujun</strong> <span class="inline-code">#7C3AED</span> — funde perfeitamente com o painel roxo→fúcsia no canto inferior esquerdo.
+            </div>
+            <div class="reactions">
+              <button class="reaction mine" onclick="toggleReact(this)">🛡 <span>3</span></button>
+              <button class="reaction" onclick="toggleReact(this)">🔥 <span>2</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="msg mentioned">
+          <div class="msg-avatar">K</div>
+          <div class="msg-body">
+            <div class="msg-reply">Respondendo a Renata: O destaque padrão agora é o Violeta Mujun #7C3AED...</div>
+            <div class="msg-meta">
+              <span class="msg-author" style="color:var(--role-owner);" id="chatMyName">Kauã</span>
+              <span class="soft-badge">VOCÊ</span>
+              <span class="msg-time">14:20</span>
+            </div>
+            <div class="msg-text">
+              Show <span class="mention">@Renata</span>! Clique na engrenagem <strong>⚙</strong> do painel do usuário (canto inferior esquerdo) para abrir a tela completa de <strong>Configurações</strong>. E olha o spoiler corrigido: <span class="spoiler" onclick="this.classList.toggle('revealed')">ParadoxBoost (矛) + Paradox Mujun (盾) = 矛盾</span>.
+            </div>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-avatar alt">LC</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-author">Lucas</span>
+              <span class="msg-time">14:22</span>
+            </div>
+            <div class="msg-text">
+              Clique também no ícone <span class="inline-code">盾</span> no topo esquerdo para alternar entre o servidor e a lista de <strong>DMs / Amigos</strong>.
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="typing">Renata está digitando...</div>
+
+      <div class="composer-wrap">
+        <div class="composer">
+          <button class="icon-btn" title="Anexar arquivo (até 5 MB)">
+            <svg class="lucide" style="width:18px;height:18px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          </button>
+          <input type="text" id="composerInput" placeholder="Conversar em #geral..." />
+          <button class="icon-btn" title="Emoji">
+            <svg class="lucide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+          </button>
+          <button class="icon-btn" title="Enviar" style="color:var(--accent-text);">
+            <svg class="lucide" viewBox="0 0 24 24"><path d="m3 3 3 9-3 9 19-9Z"/><path d="M6 12h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BARRA LATERAL DIREITA (MEMBROS) -->
+    <aside class="right-panel" id="rightPanel">
+      <div class="right-header">
+        <span>Membros</span>
+        <span style="color:var(--text-muted);font-weight:500;">4</span>
+      </div>
+      <div class="members-body">
+        <div>
+          <div class="section-head"><span>Dono — 1</span></div>
+          <div class="member-row">
+            <div class="avatar avatar-sm" id="memberMyAvatar">K<span class="status-dot st-online" id="memberMyDot"></span></div>
+            <div style="min-width:0;">
+              <div class="member-name-row">
+                <span class="user-name" style="color:var(--role-owner);" id="memberMyName">Kauã</span>
+                <span class="soft-badge">VOCÊ</span>
+              </div>
+              <div class="user-sub" id="memberMyStatus">🛡 Testando Paradox Mujun</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>Moderadores — 1</span></div>
+          <div class="member-row">
+            <div class="avatar avatar-sm">RN<span class="status-dot st-idle"></span></div>
+            <div style="min-width:0;">
+              <div class="user-name" style="color:var(--role-mod);">Renata</div>
+              <div class="user-sub">No canal Geral</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>Membros — 2</span></div>
+          <div class="member-row">
+            <div class="avatar avatar-sm" style="background:var(--bg-active);color:var(--text-primary);">LC<span class="status-dot st-dnd"></span></div>
+            <div style="min-width:0;">
+              <div class="user-name">Lucas</div>
+              <div class="user-sub">Não perturbe</div>
+            </div>
+          </div>
+          <div class="member-row offline">
+            <div class="avatar avatar-sm" style="background:var(--bg-active);color:var(--text-primary);">MT<span class="status-dot st-offline"></span></div>
+            <div style="min-width:0;">
+              <div class="user-name">Matheus</div>
+              <div class="user-sub">Offline</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- TELA DE LOGIN -->
+  <section class="login-view hidden" id="viewLogin">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-mark">盾</div>
+        <div>
+          <div class="login-title">Paradox Mujun</div>
+          <div style="font-size:12px;color:var(--text-muted);">Entre na sua conta para continuar</div>
+        </div>
+      </div>
+      <p class="login-sub">Converse em servidores, canais de texto e voz ou mensagens diretas com tema sincronizado na sua conta.</p>
+      <div class="field"><label>E-mail</label><input type="email" value="kaua@exemplo.dev" /></div>
+      <div class="field"><label>Senha</label><input type="password" value="••••••••••••" /></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:12px;">
+        <a href="#" onclick="return false" style="color:var(--accent-text);text-decoration:none;font-weight:500;">Esqueci minha senha</a>
+        <a href="#" onclick="return false" style="color:var(--text-secondary);text-decoration:none;">Criar conta</a>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="switchView('app')">Entrar no Paradox Mujun</button>
+
+      <div class="favicon-showcase">
+        <span>Favicon 盾 (32px e 16px):</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="32" height="32" viewBox="0 0 32 32">
+            <rect x="0" y="0" width="32" height="32" rx="9" fill="var(--accent)"/>
+            <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16"/>
+            <text x="16" y="22" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="18">盾</text>
+          </svg>
+          <svg width="16" height="16" viewBox="0 0 32 32">
+            <rect x="0" y="0" width="32" height="32" rx="9" fill="var(--accent)"/>
+            <text x="16" y="23" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="20">盾</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TELA COMPLETA DE CONFIGURAÇÕES DO USUÁRIO (abre pela engrenagem ⚙)
+       ========================================================================= -->
+  <div class="settings-overlay hidden" id="settingsOverlay" data-mobile-view="menu" role="dialog" aria-modal="true" aria-label="Configurações do usuário">
+    <!-- Botão fechar X + ESC -->
+    <div class="settings-close-box">
+      <button class="settings-close-btn" onclick="closeSettings()" title="Fechar (Esc)">
+        <svg class="lucide" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <span class="settings-close-hint">ESC</span>
+    </div>
+
+    <!-- Menu lateral esquerdo -->
+    <nav class="settings-nav-wrap" aria-label="Menu de configurações">
+      <div class="settings-nav">
+        <div class="settings-cat">Configurações de Usuário</div>
+        <button class="settings-nav-item" data-tab="conta" onclick="selectSettingsTab('conta')">
+          <span>Minha conta</span>
+        </button>
+        <button class="settings-nav-item" data-tab="perfil" onclick="selectSettingsTab('perfil')">
+          <span>Perfil</span>
+        </button>
+
+        <div class="settings-sep"></div>
+
+        <div class="settings-cat">Configurações do App</div>
+        <button class="settings-nav-item active" data-tab="aparencia" onclick="selectSettingsTab('aparencia')">
+          <span>Aparência</span>
+        </button>
+        <button class="settings-nav-item" data-tab="notificacoes" onclick="selectSettingsTab('notificacoes')">
+          <span>Notificações</span>
+        </button>
+        <button class="settings-nav-item" data-tab="voz" onclick="selectSettingsTab('voz')">
+          <span>Voz e áudio</span>
+          <span class="soft-badge">Lote 6</span>
+        </button>
+
+        <div class="settings-sep"></div>
+
+        <button class="settings-nav-item danger" onclick="closeSettings(); switchView('login');">
+          <span>Sair</span>
+          <svg class="lucide" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Conteúdo da seção ativa -->
+    <div class="settings-main-wrap">
+      <div class="settings-main">
+        <button class="btn mobile-back-btn" onclick="backToSettingsMenu()">
+          <svg class="lucide" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          Voltar
+        </button>
+
+        <!-- SEÇÃO 1: MINHA CONTA -->
+        <section class="settings-pane hidden" id="pane-conta">
+          <h2 class="settings-title">Minha conta</h2>
+          <p class="settings-desc">Dados de acesso e segurança da sua conta no Paradox Mujun.</p>
+
+          <div class="settings-card">
+            <div style="display:flex;align-items:center;gap:14px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+              <div class="avatar" style="width:52px;height:52px;font-size:19px;" id="accAvatar">K<span class="status-dot st-online" style="border-color:var(--bg-elevated);"></span></div>
+              <div>
+                <div style="font-size:16px;font-weight:700;color:var(--text-primary);" id="accDisplayName">Kauã</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">@queparadoxo</div>
+              </div>
+              <button class="btn" style="margin-left:auto;" onclick="selectSettingsTab('perfil')">Editar perfil</button>
+            </div>
+
+            <div class="account-row">
+              <div>
+                <div class="account-label">@Usuário</div>
+                <div class="account-val">@queparadoxo</div>
+              </div>
+            </div>
+
+            <div class="account-row">
+              <div>
+                <div class="account-label">E-mail</div>
+                <div class="account-val" id="maskedEmail">ka••••@exemplo.dev</div>
+              </div>
+              <button class="btn" id="btnRevealEmail" onclick="toggleRevealEmail()">Revelar</button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-title">Senha e Sessão</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn btn-primary" onclick="alert('Prévia visual: no app abre o fluxo de alteração de senha.')">Alterar senha</button>
+              <button class="btn btn-danger" onclick="closeSettings(); switchView('login');">Sair da conta</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 2: PERFIL (campos da tabela profiles + prévia ao vivo) -->
+        <section class="settings-pane hidden" id="pane-perfil">
+          <h2 class="settings-title">Perfil</h2>
+          <p class="settings-desc">Personalize como os outros usuários veem você nos servidores e DMs. Todos os recursos são liberados.</p>
+
+          <div class="profile-grid">
+            <div>
+              <div class="settings-card">
+                <div class="field">
+                  <label>Nome de exibição</label>
+                  <input type="text" id="inDisplayName" value="Kauã" maxlength="40" oninput="updateProfilePreview()" />
+                </div>
+
+                <div class="field">
+                  <label>Avatar (até 2 MB) · Iniciais ou imagem simulada</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="text" id="inAvatarText" value="K" maxlength="2" style="width:68px;text-align:center;font-weight:700;" oninput="updateProfilePreview()" />
+                    <button class="btn" type="button" onclick="alert('Prévia visual: envia arquivo para o bucket público avatars (máx. 2 MB).')">Enviar avatar</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Banner (até 2 MB) · Cor ou imagem</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="color" id="inBannerColor" value="#4C1D95" style="width:44px;height:36px;padding:2px;" oninput="updateProfilePreview()" />
+                    <button class="btn" type="button" onclick="alert('Prévia visual: envia imagem de banner para o bucket avatars (máx. 2 MB).')">Enviar banner</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Cor do cartão</label>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <input type="color" id="inCardColor" value="#7C3AED" style="width:44px;height:36px;padding:2px;" oninput="updateProfilePreview()" />
+                    <span style="font-size:12px;color:var(--text-muted);">Destaca a borda e o selo do seu cartão de perfil</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Status</label>
+                  <select id="inStatusPref" onchange="updateProfilePreview()">
+                    <option value="online" selected>Online</option>
+                    <option value="idle">Ausente</option>
+                    <option value="dnd">Não perturbe</option>
+                    <option value="offline">Invisível</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Status personalizado</label>
+                  <div style="display:flex;gap:8px;">
+                    <input type="text" id="inCustomEmoji" value="🛡" maxlength="4" style="width:54px;text-align:center;" oninput="updateProfilePreview()" />
+                    <input type="text" id="inCustomText" value="Testando Paradox Mujun" maxlength="128" placeholder="O que você está fazendo?" oninput="updateProfilePreview()" />
+                  </div>
+                </div>
+
+                <div class="field" style="margin-bottom:0;">
+                  <label>Bio</label>
+                  <textarea id="inBio" maxlength="300" oninput="updateProfilePreview()">Construindo o Paradox Mujun (盾) com tema obsidiana.</textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prévia ao vivo do cartão de perfil -->
+            <div class="profile-preview-card" id="pvCard">
+              <div class="pv-banner" id="pvBanner" style="background:#4C1D95;"></div>
+              <div class="pv-body">
+                <div class="pv-avatar-wrap">
+                  <div class="pv-avatar" id="pvAvatar">K<span class="status-dot st-online" id="pvStatusDot"></span></div>
+                  <div class="pv-status-bubble" id="pvCustomStatus">🛡 Testando Paradox Mujun</div>
+                </div>
+                <div class="pv-name" id="pvDisplayName">Kauã</div>
+                <div class="pv-handle">@queparadoxo</div>
+                <div class="pv-bio-box" id="pvBio">Construindo o Paradox Mujun (盾) com tema obsidiana.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 3: APARÊNCIA (muda na hora, sem botão de salvar) -->
+        <section class="settings-pane" id="pane-aparencia">
+          <h2 class="settings-title">Aparência</h2>
+          <p class="settings-desc">As alterações são aplicadas na hora e sincronizadas com sua conta.</p>
+
+          <!-- Prévia ao vivo de 2 mensagens -->
+          <div class="settings-card">
+            <div class="settings-card-title">Prévia ao vivo</div>
+            <div class="live-chat-preview">
+              <div class="msg">
+                <div class="msg-avatar">RN</div>
+                <div class="msg-body">
+                  <div class="msg-meta">
+                    <span class="msg-author" style="color:var(--role-mod);">Renata</span>
+                    <span class="soft-badge">MOD</span>
+                    <span class="msg-time">14:25</span>
+                  </div>
+                  <div class="msg-text">
+                    Olha como o destaque e o <span class="inline-code">código</span> ficam neste tema! Spoiler: <span class="spoiler" onclick="this.classList.toggle('revealed')">contraste AA garantido</span>.
+                  </div>
+                </div>
+              </div>
+              <div class="msg mentioned">
+                <div class="msg-avatar">K</div>
+                <div class="msg-body">
+                  <div class="msg-meta">
+                    <span class="msg-author" style="color:var(--role-owner);">Kauã</span>
+                    <span class="soft-badge">VOCÊ</span>
+                    <span class="msg-time">14:26</span>
+                  </div>
+                  <div class="msg-text">
+                    Ficou ótimo <span class="mention">@Renata</span>!
+                  </div>
+                  <div class="reactions">
+                    <button class="reaction mine" onclick="toggleReact(this)">🛡 <span>2</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tema: 3 quadrados clicáveis (Escuro, Claro, OLED) -->
+          <div class="settings-card">
+            <div class="settings-card-title">Tema</div>
+            <div class="theme-squares">
+              <button class="theme-square selected" data-mode="dark" onclick="setMode('dark')">
+                <span class="theme-check"><svg class="lucide" style="width:12px;height:12px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <div class="theme-swatch-box">
+                  <div style="background:#060608;"></div>
+                  <div style="background:#09090b;border-left:1px solid #16161a;"></div>
+                  <div style="background:#000000;border-left:1px solid #16161a;"></div>
+                </div>
+                <div class="theme-sq-label">Escuro</div>
+                <div class="theme-sq-sub">Padrão obsidiana</div>
+              </button>
+
+              <button class="theme-square" data-mode="light" onclick="setMode('light')">
+                <span class="theme-check"><svg class="lucide" style="width:12px;height:12px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <div class="theme-swatch-box">
+                  <div style="background:#ececf2;"></div>
+                  <div style="background:#f4f4f8;border-left:1px solid #e4e4ec;"></div>
+                  <div style="background:#ffffff;border-left:1px solid #e4e4ec;"></div>
+                </div>
+                <div class="theme-sq-label">Claro</div>
+                <div class="theme-sq-sub">Leitura diurna</div>
+              </button>
+
+              <button class="theme-square" data-mode="oled" onclick="setMode('oled')">
+                <span class="theme-check"><svg class="lucide" style="width:12px;height:12px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <div class="theme-swatch-box">
+                  <div style="background:#000000;"></div>
+                  <div style="background:#000000;border-left:1px solid #16161a;"></div>
+                  <div style="background:#000000;border-left:1px solid #16161a;"></div>
+                </div>
+                <div class="theme-sq-label">OLED</div>
+                <div class="theme-sq-sub">Preto absoluto</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cor de destaque: 8 presets + seletor livre + Padrão (#7C3AED) + WCAG AA -->
+          <div class="settings-card">
+            <div class="settings-card-title">Cor de destaque</div>
+            <div class="preset-grid" id="presetGrid"></div>
+
+            <div class="custom-color">
+              <input type="color" id="colorPicker" value="#7C3AED" oninput="setAccent(this.value)" />
+              <input type="text" id="colorHex" value="#7C3AED" maxlength="7" onchange="setAccent(this.value)" />
+              <button class="btn" onclick="setAccent('#7C3AED')">Padrão</button>
+            </div>
+
+            <div class="wcag-box" id="wcagBox"></div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 4: NOTIFICAÇÕES -->
+        <section class="settings-pane hidden" id="pane-notificacoes">
+          <h2 class="settings-title">Notificações</h2>
+          <p class="settings-desc">Controle o comportamento sonoro global do Paradox Mujun.</p>
+
+          <div class="settings-card">
+            <div class="switch-row">
+              <div>
+                <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">Silenciar sons</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">Desativa todos os alertas sonoros de novas mensagens, menções e chamadas de voz (<span class="inline-code">sounds_muted</span>).</div>
+              </div>
+              <button type="button" class="switch" id="switchSounds" role="switch" aria-checked="false" onclick="toggleSounds()"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SEÇÃO 5: VOZ E ÁUDIO (Lote 6) -->
+        <section class="settings-pane hidden" id="pane-voz">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <h2 class="settings-title" style="margin-bottom:0;">Voz e áudio</h2>
+            <span class="soft-badge">Disponível no Lote 6</span>
+          </div>
+          <p class="settings-desc">Layout de exemplo dos controles de áudio (integração LiveKit entra no Lote 6).</p>
+
+          <div class="settings-card" style="opacity:0.78;">
+            <div class="field">
+              <label>Dispositivo de entrada (Microfone)</label>
+              <select disabled>
+                <option>Padrão do sistema (Microfone)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Dispositivo de saída (Fones / Alto-falante)</label>
+              <select disabled>
+                <option>Padrão do sistema (Alto-falantes)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Volume de entrada — 80%</label>
+              <input class="range-input" type="range" min="0" max="100" value="80" disabled />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Volume de saída — 100%</label>
+              <input class="range-input" type="range" min="0" max="100" value="100" disabled />
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ACCENT = '#7C3AED';
+    const PRESETS = [
+      { name: 'Violeta Mujun (Padrão)', hex: '#7C3AED' },
+      { name: 'Índigo Nocturne', hex: '#5A52E8' },
+      { name: 'Fúcsia', hex: '#C026D3' },
+      { name: 'Esmeralda', hex: '#10B981' },
+      { name: 'Ciano', hex: '#0EA5E9' },
+      { name: 'Rubi', hex: '#F43F5E' },
+      { name: 'Âmbar', hex: '#F59E0B' },
+      { name: 'Grafite', hex: '#64748B' }
+    ];
+    const SURFACE_BY_MODE = { dark: '#0D0D11', light: '#FFFFFF', oled: '#08080B' };
+    const BASE_BY_MODE = { dark: '#000000', light: '#FFFFFF', oled: '#000000' };
+    let state = { mode: 'dark', rawAccent: DEFAULT_ACCENT, soundsMuted: false, emailRevealed: false };
+
+    function hexToRgb(h) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(h.trim());
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgbToHex({ r, g, b }) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    function rgbToHsl({ r, g, b }) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return { h: h * 360, s: s * 100, l: l * 100 };
+    }
+    function hslToRgb({ h, s, l }) {
+      h /= 360; s /= 100; l /= 100;
+      if (s === 0) { const v = l * 255; return { r: v, g: v, b: v }; }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const f = t => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      return { r: f(h + 1/3) * 255, g: f(h) * 255, b: f(h - 1/3) * 255 };
+    }
+    function lum(rgb) {
+      const a = [rgb.r, rgb.g, rgb.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    }
+    function contrast(h1, h2) {
+      const l1 = lum(hexToRgb(h1)), l2 = lum(hexToRgb(h2));
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function adjustForBg(hex, bgHex, mode, minRatio) {
+      let cur = hex, adjusted = false;
+      let hsl = rgbToHsl(hexToRgb(cur));
+      const step = mode === 'light' ? -2 : 2;
+      for (let i = 0; i < 45 && contrast(cur, bgHex) < minRatio; i++) {
+        hsl.l = Math.max(8, Math.min(92, hsl.l + step));
+        cur = rgbToHex(hslToRgb(hsl));
+        adjusted = true;
+      }
+      return { hex: cur, adjusted };
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = state.mode;
+      const surf = SURFACE_BY_MODE[state.mode], base = BASE_BY_MODE[state.mode];
+      const acc = adjustForBg(state.rawAccent, surf, state.mode, 3.5);
+      const txt = adjustForBg(state.rawAccent, base, state.mode, 4.5);
+
+      let btnHex = acc.hex;
+      let cWhite = contrast(btnHex, '#FFFFFF'), cDark = contrast(btnHex, '#09090B');
+      let btnText = cWhite >= cDark ? '#FFFFFF' : '#09090B';
+      if (Math.max(cWhite, cDark) < 4.5) btnText = contrast(btnHex, '#000000') >= cWhite ? '#000000' : '#FFFFFF';
+
+      let hoverHex, textHex;
+      if (state.rawAccent === '#7C3AED' && state.mode !== 'light') {
+        btnHex = '#7C3AED';
+        hoverHex = '#6D28D9';
+        textHex = '#B794FF';
+      } else {
+        const hsl = rgbToHsl(hexToRgb(btnHex));
+        hoverHex = rgbToHex(hslToRgb({ h: hsl.h, s: hsl.s, l: Math.max(10, Math.min(90, hsl.l - 7)) }));
+        textHex = txt.hex;
+      }
+      const rgb = hexToRgb(btnHex);
+
+      root.style.setProperty('--accent', btnHex);
+      root.style.setProperty('--accent-hover', hoverHex);
+      root.style.setProperty('--accent-contrast', btnText);
+      root.style.setProperty('--accent-text', textHex);
+      root.style.setProperty('--accent-soft', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`);
+      root.style.setProperty('--accent-glow', `0 8px 20px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.28)`);
+      root.style.setProperty('--mention-bg', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`);
+      root.style.setProperty('--mention-border', btnHex);
+
+      document.querySelectorAll('.theme-square[data-mode]').forEach(b => b.classList.toggle('selected', b.dataset.mode === state.mode));
+      document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', s.dataset.hex.toUpperCase() === state.rawAccent.toUpperCase()));
+      document.getElementById('colorPicker').value = state.rawAccent;
+      document.getElementById('colorHex').value = state.rawAccent.toUpperCase();
+
+      const btnRatio = contrast(btnHex, btnText).toFixed(2);
+      const txtRatio = contrast(textHex, base).toFixed(2);
+      document.getElementById('wcagBox').innerHTML =
+        `<div><strong style="color:var(--text-primary);">Proteção WCAG AA (≥ 4.5:1)</strong></div>` +
+        `<div>Texto sobre botão: <span class="wcag-ok">${btnRatio}:1 ✓ AA</span> (${btnText})</div>` +
+        `<div>Texto/menção no fundo: <span class="wcag-ok">${txtRatio}:1 ✓ AA</span> (${textHex})</div>` +
+        (acc.adjusted || txt.adjusted ? `<span class="wcag-warn">Tom calibrado automaticamente para manter leitura no modo ${state.mode.toUpperCase()}.</span>` : '');
+    }
+
+    function setMode(m) { state.mode = m; applyTheme(); }
+    function setAccent(hex) { if (hexToRgb(hex)) { state.rawAccent = hex.toUpperCase(); applyTheme(); } }
+
+    function switchView(v) {
+      document.getElementById('viewApp').classList.toggle('hidden', v !== 'app');
+      document.getElementById('viewLogin').classList.toggle('hidden', v !== 'login');
+      document.getElementById('btnViewApp').classList.toggle('active', v === 'app');
+      document.getElementById('btnViewLogin').classList.toggle('active', v === 'login');
+    }
+
+    function switchSpace(space) {
+      const isDm = space === 'dm';
+      document.getElementById('rail-home').classList.toggle('active', isDm);
+      document.getElementById('rail-srv1').classList.toggle('active', !isDm);
+      document.getElementById('serverChannelsPane').classList.toggle('hidden', isDm);
+      document.getElementById('dmListPane').classList.toggle('hidden', !isDm);
+      document.getElementById('sidebarTitleText').textContent = isDm ? 'Mensagens Diretas' : 'Laboratório Mujun';
+      document.getElementById('chatHeaderTitle').textContent = isDm ? '@Renata' : 'geral';
+      document.getElementById('chatHeaderTopic').textContent = isDm ? 'Conversa direta 1:1' : 'Espaço principal do Paradox Mujun';
+      document.getElementById('composerInput').placeholder = isDm ? 'Conversar com @Renata...' : 'Conversar em #geral...';
+    }
+
+    function openSettings(tab = 'aparencia') {
+      const overlay = document.getElementById('settingsOverlay');
+      overlay.classList.remove('hidden');
+      selectSettingsTab(tab, window.innerWidth <= 768 ? 'menu' : 'content');
+    }
+    function closeSettings() {
+      document.getElementById('settingsOverlay').classList.add('hidden');
+    }
+    function selectSettingsTab(tab, mobileOverride) {
+      document.querySelectorAll('.settings-nav-item[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.settings-pane').forEach(p => p.classList.add('hidden'));
+      const pane = document.getElementById('pane-' + tab);
+      if (pane) pane.classList.remove('hidden');
+      document.getElementById('settingsOverlay').dataset.mobileView = mobileOverride || 'content';
+    }
+    function backToSettingsMenu() {
+      document.getElementById('settingsOverlay').dataset.mobileView = 'menu';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('settingsOverlay').classList.contains('hidden')) {
+        closeSettings();
+      }
+    });
+
+    function toggleRevealEmail() {
+      state.emailRevealed = !state.emailRevealed;
+      document.getElementById('maskedEmail').textContent = state.emailRevealed ? 'kaua@exemplo.dev' : 'ka••••@exemplo.dev';
+      document.getElementById('btnRevealEmail').textContent = state.emailRevealed ? 'Ocultar' : 'Revelar';
+    }
+
+    function toggleSounds() {
+      state.soundsMuted = !state.soundsMuted;
+      const sw = document.getElementById('switchSounds');
+      sw.classList.toggle('on', state.soundsMuted);
+      sw.setAttribute('aria-checked', String(state.soundsMuted));
+    }
+
+    function updateProfilePreview() {
+      const name = document.getElementById('inDisplayName').value.trim() || 'Kauã';
+      const ini = (document.getElementById('inAvatarText').value.trim() || name[0] || 'K').toUpperCase();
+      const banner = document.getElementById('inBannerColor').value;
+      const cardColor = document.getElementById('inCardColor').value;
+      const st = document.getElementById('inStatusPref').value;
+      const emoji = document.getElementById('inCustomEmoji').value.trim();
+      const customText = document.getElementById('inCustomText').value.trim();
+      const bio = document.getElementById('inBio').value;
+
+      const stMap = { online: ['st-online', 'Online'], idle: ['st-idle', 'Ausente'], dnd: ['st-dnd', 'Não perturbe'], offline: ['st-offline', 'Invisível'] };
+      const [dotCls, stLabel] = stMap[st];
+
+      document.getElementById('pvBanner').style.background = banner;
+      document.getElementById('pvCard').style.borderColor = cardColor;
+      document.getElementById('pvDisplayName').textContent = name;
+      document.getElementById('pvBio').textContent = bio || 'Sem bio definida.';
+      document.getElementById('pvAvatar').childNodes[0].textContent = ini;
+      document.getElementById('pvStatusDot').className = 'status-dot ' + dotCls;
+
+      const bubble = document.getElementById('pvCustomStatus');
+      const statusStr = [emoji, customText].filter(Boolean).join(' ');
+      bubble.textContent = statusStr;
+      bubble.classList.toggle('hidden', !statusStr);
+
+      // Reflete ao vivo no app principal também
+      document.getElementById('sidebarDisplayName').textContent = name;
+      document.getElementById('sidebarStatusLabel').textContent = '@queparadoxo · ' + stLabel;
+      document.getElementById('sidebarAvatar').childNodes[0].textContent = ini;
+      document.getElementById('sidebarStatusDot').className = 'status-dot ' + dotCls;
+      document.getElementById('memberMyName').textContent = name;
+      document.getElementById('memberMyAvatar').childNodes[0].textContent = ini;
+      document.getElementById('memberMyDot').className = 'status-dot ' + dotCls;
+      document.getElementById('memberMyStatus').textContent = statusStr || stLabel;
+      document.getElementById('chatMyName').textContent = name;
+      document.getElementById('accDisplayName').textContent = name;
+      document.getElementById('accAvatar').childNodes[0].textContent = ini;
+    }
+
+    function toggleReact(el) {
+      const span = el.querySelector('span');
+      const mine = el.classList.toggle('mine');
+      span.textContent = Number(span.textContent) + (mine ? 1 : -1);
+    }
+
+    const grid = document.getElementById('presetGrid');
+    PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'swatch';
+      b.dataset.hex = p.hex;
+      b.style.background = p.hex;
+      b.title = `${p.name} (${p.hex})`;
+      b.onclick = () => setAccent(p.hex);
+      grid.appendChild(b);
+    });
+    applyTheme();
+  </script>
+</body>
+</html>

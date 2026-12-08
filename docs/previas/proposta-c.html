@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paradox Mujun — Prévia C: Washi &amp; Urushi (Editorial Japonês Quente)</title>
+  <style>
+    /* =========================================================================
+       Proposta C — Washi & Urushi (和紙・漆 — Editorial Japonês Quente)
+       100% dirigido por CSS Tokens (sem cores fixas fora das variáveis).
+       ========================================================================= */
+    :root, [data-theme="dark"] {
+      --bg-rail: #0F0D0C;
+      --bg-sidebar: #161311;
+      --bg-base: #1B1815;
+      --bg-elevated: #24201C;
+      --bg-input: #14110F;
+      --bg-hover: #2C2722;
+      --bg-active: #352E28;
+      --text-primary: #F5EFE6;
+      --text-secondary: #C0B5A8;
+      --text-muted: #877B6E;
+      --border: #332C26;
+      --border-subtle: #28221D;
+      --border-strong: #4D433A;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.44);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.56);
+      --danger: #E15252;
+      --success: #52B788;
+      --success-soft: rgba(82, 183, 136, 0.16);
+      --warning: #E9B44C;
+      --status-dnd: #E15252;
+      --status-offline: #7A7066;
+      --accent: #E06D3B;
+      --accent-hover: #EC8658;
+      --accent-contrast: #140904;
+      --accent-text: #F08A5D;
+      --accent-soft: rgba(224, 109, 59, 0.15);
+      --mention-bg: rgba(224, 109, 59, 0.18);
+      --mention-border: #E06D3B;
+      --role-owner: #E9B44C;
+      --role-mod: #52B788;
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 999px;
+      --font-sans: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-display: 'Shippori Mincho', Georgia, 'Times New Roman', serif;
+      --font-jp: 'Shippori Mincho', 'Yu Mincho', 'MS PMincho', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', Consolas, monospace;
+      --transition-base: 160ms ease;
+    }
+
+    [data-theme="light"] {
+      --bg-rail: #EAE2D6;
+      --bg-sidebar: #F2ECE2;
+      --bg-base: #FAF6F0;
+      --bg-elevated: #FFFDF9;
+      --bg-input: #FFFDF9;
+      --bg-hover: #EAE1D4;
+      --bg-active: #E0D4C3;
+      --text-primary: #1F1A17;
+      --text-secondary: #574D44;
+      --text-muted: #786B5E;
+      --border: #DDD3C5;
+      --border-subtle: #ECE4D8;
+      --border-strong: #B5A695;
+      --shadow-sm: 0 2px 6px rgba(31, 26, 23, 0.06);
+      --shadow-md: 0 10px 24px rgba(31, 26, 23, 0.10);
+      --shadow-lg: 0 18px 40px rgba(31, 26, 23, 0.14);
+      --danger: #B91C1C;
+      --success: #2D6A4F;
+      --warning: #B45309;
+      --status-dnd: #B91C1C;
+      --status-offline: #9C8F82;
+      --role-owner: #9A5B08;
+      --role-mod: #2D6A4F;
+    }
+
+    [data-theme="oled"] {
+      --bg-rail: #000000;
+      --bg-sidebar: #080706;
+      --bg-base: #000000;
+      --bg-elevated: #0F0D0B;
+      --bg-input: #0B0908;
+      --bg-hover: #1A1613;
+      --bg-active: #231E1A;
+      --text-primary: #F7F2EB;
+      --text-secondary: #BEB3A6;
+      --text-muted: #8A7E71;
+      --border: #26201B;
+      --border-subtle: #1B1714;
+      --border-strong: #3D342C;
+      --danger: #F87171;
+      --success: #6EE7B7;
+      --warning: #FCD34D;
+      --status-dnd: #F87171;
+      --status-offline: #7A7066;
+      --role-owner: #FCD34D;
+      --role-mod: #6EE7B7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: var(--font-sans); background: var(--bg-base); color: var(--text-primary); overflow: hidden; }
+
+    .preview-bar {
+      height: 46px;
+      background: var(--bg-rail);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    .preview-brand { display: flex; align-items: center; gap: 10px; font-size: 15.5px; }
+    .wordmark-mujun { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: 0.02em; }
+    .preview-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+    }
+    .preview-controls { display: flex; align-items: center; gap: 7px; }
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn.active, .btn-primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .app-shell {
+      height: calc(100vh - 46px);
+      display: grid;
+      grid-template-columns: 74px 262px 1fr 252px;
+    }
+    .hidden { display: none !important; }
+
+    .rail {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 0;
+      gap: 9px;
+    }
+    .rail-item {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: all var(--transition-base);
+    }
+    .rail-item:hover { background: var(--bg-hover); border-color: var(--accent); }
+    .rail-item.active { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
+    .rail-item.active::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      width: 3px;
+      height: 26px;
+      background: var(--accent);
+    }
+    .rail-item.unread::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      width: 3px;
+      height: 9px;
+      background: var(--text-primary);
+    }
+    .rail-sep { width: 28px; height: 1px; background: var(--border); margin: 2px 0; }
+    .rail-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: var(--radius-sm);
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-rail);
+    }
+
+    .sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .sidebar-header {
+      height: 50px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .channel-list { flex: 1; overflow-y: auto; padding: 10px 9px; }
+    .cat-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 12px 8px 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .ch-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: all var(--transition-base);
+    }
+    .ch-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .ch-item.active { background: var(--bg-active); color: var(--text-primary); font-weight: 600; }
+    .ch-item.unread { color: var(--text-primary); font-weight: 600; }
+    .ch-hash { color: var(--text-muted); font-family: var(--font-mono); width: 16px; text-align: center; }
+    .ch-item.active .ch-hash { color: var(--accent-text); }
+    .ch-pill {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+    .voice-users { padding-left: 26px; margin: 4px 0 8px; display: flex; flex-direction: column; gap: 5px; }
+    .voice-user { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary); }
+    .voice-avatar {
+      width: 23px;
+      height: 23px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .voice-avatar.speaking { border-color: var(--success); box-shadow: 0 0 0 2px var(--success-soft); }
+
+    .user-panel {
+      height: 58px;
+      padding: 0 12px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .user-info { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 33px;
+      height: 33px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--bg-elevated);
+    }
+    .st-online { background: var(--success); }
+    .st-idle { background: var(--warning); }
+    .st-dnd { background: var(--status-dnd); }
+    .st-offline { background: var(--status-offline); }
+    .user-name { font-size: 13px; font-weight: 600; }
+    .user-sub { font-size: 11px; color: var(--text-muted); }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border); }
+
+    .chat { background: var(--bg-base); display: flex; flex-direction: column; min-height: 0; }
+    .chat-header {
+      height: 50px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 16.5px; }
+    .chat-topic { font-family: var(--font-sans); font-size: 12.5px; color: var(--text-muted); font-weight: 400; padding-left: 10px; border-left: 1px solid var(--border); }
+    .chat-feed { flex: 1; overflow-y: auto; padding: 20px 26px; display: flex; flex-direction: column; gap: 16px; }
+    .date-sep { display: flex; align-items: center; gap: 14px; color: var(--text-muted); font-family: var(--font-display); font-size: 12px; letter-spacing: 0.04em; }
+    .date-sep::before, .date-sep::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
+    .msg { display: flex; gap: 14px; padding: 8px 12px; border-radius: var(--radius-md); border-left: 2px solid transparent; transition: background var(--transition-base); }
+    .msg:hover { background: var(--bg-hover); }
+    .msg.mentioned { background: var(--mention-bg); border-left-color: var(--mention-border); }
+    .msg-avatar {
+      width: 39px;
+      height: 39px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .msg-body { flex: 1; }
+    .msg-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .msg-author { font-weight: 700; font-size: 14.5px; }
+    .msg-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+    }
+    .msg-time { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+    .msg-text { font-size: 14.5px; line-height: 1.56; }
+    .msg-reply { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; padding-left: 9px; border-left: 2px solid var(--border-strong); font-style: italic; }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent-text);
+    }
+    .mention { padding: 1px 6px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+    .spoiler { padding: 1px 7px; border-radius: var(--radius-sm); background: var(--text-primary); color: transparent; cursor: pointer; }
+    .spoiler.revealed { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); }
+    .reactions { display: flex; gap: 7px; margin-top: 8px; }
+    .reaction {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .reaction.mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+    .typing { font-size: 12px; color: var(--text-muted); padding: 0 26px 6px; font-style: italic; }
+    .composer-wrap { padding: 0 22px 16px; }
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-base);
+    }
+    .composer:focus-within { border-color: var(--accent); }
+    .composer input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+
+    .members { background: var(--bg-sidebar); border-left: 1px solid var(--border); padding: 12px 10px; overflow-y: auto; }
+    .member-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--radius-md); cursor: pointer; }
+    .member-row:hover { background: var(--bg-hover); }
+    .member-row.offline { opacity: 0.5; }
+
+    .login-view { height: calc(100vh - 46px); background: var(--bg-base); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card {
+      width: min(430px, 100%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .login-title { font-size: 21px; }
+    .login-sub { font-size: 13.5px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .favicon-showcase {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .appearance-drawer {
+      position: fixed;
+      top: 58px;
+      right: 16px;
+      width: 334px;
+      max-height: calc(100vh - 74px);
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+    }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .drawer-title { font-family: var(--font-display); font-weight: 700; font-size: 16.5px; }
+    .section-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 14px 0 8px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .swatch { height: 32px; border-radius: var(--radius-sm); border: 2px solid transparent; cursor: pointer; }
+    .swatch.selected { border-color: var(--text-primary); }
+    .custom-color { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .custom-color input[type="color"] { width: 38px; height: 34px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); cursor: pointer; }
+    .custom-color input[type="text"] {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .wcag-box {
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .wcag-ok { color: var(--success); font-weight: 700; }
+    .wcag-warn { color: var(--warning); font-weight: 600; display: block; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="preview-bar">
+    <div class="preview-brand">
+      <!-- Selo hanko quadrado com moldura dupla -->
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-label="Logo Paradox Mujun">
+        <rect x="2" y="2" width="28" height="28" rx="5" fill="var(--accent)" />
+        <rect x="4.5" y="4.5" width="23" height="23" rx="3" fill="none" stroke="var(--accent-contrast)" stroke-opacity="0.45" stroke-width="1" />
+        <text x="16" y="22" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="17">盾</text>
+      </svg>
+      <span>Paradox <span class="wordmark-mujun">Mujun</span></span>
+      <span class="preview-tag">Proposta C · Washi &amp; Urushi</span>
+    </div>
+    <div class="preview-controls">
+      <button class="btn active" id="btnViewApp" onclick="switchView('app')">App (4 colunas)</button>
+      <button class="btn" id="btnViewLogin" onclick="switchView('login')">Tela de Login</button>
+      <button class="btn btn-primary" onclick="toggleDrawer()">⚙ Aparência</button>
+    </div>
+  </header>
+
+  <main class="app-shell" id="viewApp">
+    <nav class="rail" aria-label="Servidores">
+      <div class="rail-item" title="Início / DMs">
+        <svg width="24" height="24" viewBox="0 0 32 32">
+          <rect x="3" y="3" width="26" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="2" />
+          <text x="16" y="22" text-anchor="middle" fill="currentColor" font-family="var(--font-jp)" font-weight="700" font-size="16">盾</text>
+        </svg>
+      </div>
+      <div class="rail-sep"></div>
+      <div class="rail-item active" title="Laboratório Mujun">LM</div>
+      <div class="rail-item unread" title="Clube de Dev">CD<span class="rail-badge">2</span></div>
+      <div class="rail-item" title="Noite de Jogos">NJ</div>
+      <div class="rail-item" title="Criar servidor">+</div>
+    </nav>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span>Laboratório Mujun</span>
+        <span style="color:var(--text-muted);font-size:12px;">▾</span>
+      </div>
+      <div class="channel-list">
+        <div class="cat-title"><span>Canais de Texto</span><span>+</span></div>
+        <div class="ch-item active"><span class="ch-hash">#</span><span>geral</span></div>
+        <div class="ch-item unread"><span class="ch-hash">#</span><span>arquitetura</span></div>
+        <div class="ch-item unread"><span class="ch-hash">#</span><span>avisos</span><span class="ch-pill">1</span></div>
+        <div class="ch-item"><span class="ch-hash">#</span><span>off-topic</span></div>
+
+        <div class="cat-title"><span>Canais de Voz</span><span>+</span></div>
+        <div class="ch-item"><span class="ch-hash">🔊</span><span>Geral</span><span style="margin-left:auto;font-size:11px;color:var(--success);font-family:var(--font-mono);">08:42</span></div>
+        <div class="voice-users">
+          <div class="voice-user"><span class="voice-avatar speaking">RN</span><span>Renata</span></div>
+          <div class="voice-user"><span class="voice-avatar">LC</span><span>Lucas</span><span style="margin-left:auto;color:var(--danger);font-size:11px;">mutado</span></div>
+        </div>
+        <div class="ch-item"><span class="ch-hash">🔊</span><span>Sala de Foco</span></div>
+      </div>
+
+      <div class="user-panel">
+        <div class="user-info">
+          <div class="avatar">KA<span class="status-dot st-online"></span></div>
+          <div>
+            <div class="user-name">Kauã</div>
+            <div class="user-sub">@queparadoxo · Online</div>
+          </div>
+        </div>
+        <div>
+          <button class="icon-btn" title="Silenciar microfone">🎤</button>
+          <button class="icon-btn" title="Aparência / Configurações" onclick="toggleDrawer()">⚙</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="chat">
+      <div class="chat-header">
+        <div class="chat-title">
+          <span style="color:var(--accent-text);font-family:var(--font-mono);">#</span>
+          <span>geral</span>
+          <span class="chat-topic">Laca quente no escuro, papel washi no claro</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="padding:4px 10px;">📌 Fixadas</button>
+          <button class="btn" style="padding:4px 10px;">⌘K</button>
+        </div>
+      </div>
+
+      <div class="chat-feed">
+        <div class="date-sep">Hoje · 07 de dezembro</div>
+
+        <article class="msg">
+          <div class="msg-avatar" style="color:var(--role-mod);">RN</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-author" style="color:var(--role-mod);">Renata</span>
+              <span class="msg-badge">Mod</span>
+              <span class="msg-time">10:14</span>
+            </div>
+            <div class="msg-text">
+              Esse tom de laca quente com o selo <span class="inline-code">盾</span> estilo carimbo <em>hanko</em> dá uma identidade própria impossível de confundir com outros apps.
+            </div>
+            <div class="reactions">
+              <button class="reaction mine" onclick="toggleReact(this)">🛡 <span>4</span></button>
+              <button class="reaction" onclick="toggleReact(this)">🍵 <span>2</span></button>
+            </div>
+          </div>
+        </article>
+
+        <article class="msg mentioned">
+          <div class="msg-avatar" style="color:var(--role-owner);">KA</div>
+          <div class="msg-body">
+            <div class="msg-reply">Respondendo a Renata: Esse tom de laca quente com o selo 盾...</div>
+            <div class="msg-meta">
+              <span class="msg-author" style="color:var(--role-owner);">Kauã</span>
+              <span class="msg-badge">Dono</span>
+              <span class="msg-time">10:16</span>
+            </div>
+            <div class="msg-text">
+              E no modo <strong>Claro (Washi)</strong> o fundo fica marfim suave em vez de branco estourado, <span class="mention">@Renata</span>! Spoiler: <span class="spoiler" onclick="this.classList.toggle('revealed')">ParadoxBoost (矛) + Paradox Mujun (盾) = 矛盾</span>.
+            </div>
+          </div>
+        </article>
+
+        <article class="msg">
+          <div class="msg-avatar">LC</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-author">Lucas</span>
+              <span class="msg-time">10:18</span>
+            </div>
+            <div class="msg-text">
+              Clique em <strong>Claro</strong> no painel de Aparência à direita para ver o contraste do papel <em>washi</em>!
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="typing">Renata está digitando…</div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <button class="icon-btn" title="Anexar arquivo (até 5 MB)">+</button>
+          <input type="text" placeholder="Escrever em #geral..." />
+          <button class="icon-btn" title="Emoji">☺</button>
+          <button class="btn btn-primary" style="padding:5px 13px;">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="members">
+      <div class="cat-title"><span>Dono — 1</span></div>
+      <div class="member-row">
+        <div class="avatar">KA<span class="status-dot st-online"></span></div>
+        <div><div class="user-name" style="color:var(--role-owner);">Kauã</div><div class="user-sub">Escolhendo identidade</div></div>
+      </div>
+      <div class="cat-title"><span>Moderadores — 1</span></div>
+      <div class="member-row">
+        <div class="avatar">RN<span class="status-dot st-idle"></span></div>
+        <div><div class="user-name" style="color:var(--role-mod);">Renata</div><div class="user-sub">No canal Geral</div></div>
+      </div>
+      <div class="cat-title"><span>Membros — 2</span></div>
+      <div class="member-row">
+        <div class="avatar">LC<span class="status-dot st-dnd"></span></div>
+        <div><div class="user-name">Lucas</div><div class="user-sub">Não perturbe</div></div>
+      </div>
+      <div class="member-row offline">
+        <div class="avatar">MT<span class="status-dot st-offline"></span></div>
+        <div><div class="user-name">Matheus</div><div class="user-sub">Offline</div></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="login-view hidden" id="viewLogin">
+    <div class="login-card">
+      <div class="login-logo">
+        <svg width="44" height="44" viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="5" fill="var(--accent)" />
+          <rect x="4.5" y="4.5" width="23" height="23" rx="3" fill="none" stroke="var(--accent-contrast)" stroke-opacity="0.45" stroke-width="1" />
+          <text x="16" y="22" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="17">盾</text>
+        </svg>
+        <div>
+          <div class="login-title">Paradox <span class="wordmark-mujun" style="font-size:22px;">Mujun</span></div>
+          <div style="font-size:12px;color:var(--text-muted);">Proposta C · Washi &amp; Urushi</div>
+        </div>
+      </div>
+      <p class="login-sub">Entre com sua conta para retomar suas conversas em servidores e mensagens diretas.</p>
+      <div class="field"><label>E-mail</label><input type="email" value="kaua@exemplo.dev" /></div>
+      <div class="field"><label>Senha</label><input type="password" value="••••••••••••" /></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:18px;font-size:12.5px;">
+        <a href="#" onclick="return false" style="color:var(--accent-text);text-decoration:none;">Esqueci minha senha</a>
+        <a href="#" onclick="return false" style="color:var(--text-secondary);text-decoration:none;">Criar conta</a>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="switchView('app')">Entrar no Paradox Mujun</button>
+
+      <div class="favicon-showcase">
+        <span>Favicon (32px e 16px):</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="32" height="32" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="5" fill="var(--accent)"/><rect x="4.5" y="4.5" width="23" height="23" rx="3" fill="none" stroke="var(--accent-contrast)" stroke-opacity="0.45" stroke-width="1"/><text x="16" y="22" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="17">盾</text></svg>
+          <svg width="16" height="16" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="var(--accent)"/><text x="16" y="23" text-anchor="middle" fill="var(--accent-contrast)" font-family="var(--font-jp)" font-weight="700" font-size="20">盾</text></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="appearance-drawer" id="drawer">
+    <div class="drawer-head">
+      <span class="drawer-title">Aparência · Washi &amp; Urushi</span>
+      <button class="icon-btn" onclick="toggleDrawer()">✕</button>
+    </div>
+    <div class="section-label">Modo de tema</div>
+    <div class="mode-grid">
+      <button class="btn active" data-mode="dark" onclick="setMode('dark')">Escuro</button>
+      <button class="btn" data-mode="light" onclick="setMode('light')">Claro</button>
+      <button class="btn" data-mode="oled" onclick="setMode('oled')">OLED</button>
+    </div>
+    <div class="section-label">Cor de destaque (8 presets)</div>
+    <div class="preset-grid" id="presetGrid"></div>
+    <div class="section-label">Seletor livre</div>
+    <div class="custom-color">
+      <input type="color" id="colorPicker" value="#E06D3B" oninput="setAccent(this.value)" />
+      <input type="text" id="colorHex" value="#E06D3B" maxlength="7" onchange="setAccent(this.value)" />
+      <button class="btn" onclick="setAccent('#E06D3B')">Padrão</button>
+    </div>
+    <div class="wcag-box" id="wcagBox"></div>
+  </aside>
+
+  <script>
+    const DEFAULT_ACCENT = '#E06D3B';
+    const PRESETS = [
+      { name: 'Jade', hex: '#10B981' },
+      { name: 'Ciano', hex: '#38BDF8' },
+      { name: 'Terracota', hex: '#E06D3B' },
+      { name: 'Índigo', hex: '#6366F1' },
+      { name: 'Rubi', hex: '#F43F5E' },
+      { name: 'Âmbar', hex: '#F59E0B' },
+      { name: 'Ametista', hex: '#A855F7' },
+      { name: 'Prata', hex: '#64748B' }
+    ];
+    const SURFACE_BY_MODE = { dark: '#24201C', light: '#FFFDF9', oled: '#0F0D0B' };
+    const BASE_BY_MODE = { dark: '#1B1815', light: '#FAF6F0', oled: '#000000' };
+    let state = { mode: 'dark', rawAccent: DEFAULT_ACCENT };
+
+    function hexToRgb(h) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(h.trim());
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgbToHex({ r, g, b }) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    function rgbToHsl({ r, g, b }) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return { h: h * 360, s: s * 100, l: l * 100 };
+    }
+    function hslToRgb({ h, s, l }) {
+      h /= 360; s /= 100; l /= 100;
+      if (s === 0) { const v = l * 255; return { r: v, g: v, b: v }; }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const f = t => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1/6) return p + (q - p) * 6 * t;
+        if (t < 1/2) return q;
+        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      return { r: f(h + 1/3) * 255, g: f(h) * 255, b: f(h - 1/3) * 255 };
+    }
+    function lum(rgb) {
+      const a = [rgb.r, rgb.g, rgb.b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    }
+    function contrast(h1, h2) {
+      const l1 = lum(hexToRgb(h1)), l2 = lum(hexToRgb(h2));
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function adjustForBg(hex, bgHex, mode, minRatio) {
+      let cur = hex, adjusted = false;
+      let hsl = rgbToHsl(hexToRgb(cur));
+      const step = mode === 'light' ? -2 : 2;
+      for (let i = 0; i < 45 && contrast(cur, bgHex) < minRatio; i++) {
+        hsl.l = Math.max(8, Math.min(92, hsl.l + step));
+        cur = rgbToHex(hslToRgb(hsl));
+        adjusted = true;
+      }
+      return { hex: cur, adjusted };
+    }
+    function applyTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = state.mode;
+      const surf = SURFACE_BY_MODE[state.mode], base = BASE_BY_MODE[state.mode];
+      const acc = adjustForBg(state.rawAccent, surf, state.mode, 3.5);
+      const txt = adjustForBg(state.rawAccent, base, state.mode, 4.5);
+
+      let btnHex = acc.hex;
+      let cWhite = contrast(btnHex, '#FFFFFF'), cDark = contrast(btnHex, '#140904');
+      let btnText = cWhite >= cDark ? '#FFFFFF' : '#140904';
+      if (Math.max(cWhite, cDark) < 4.5) btnText = contrast(btnHex, '#000000') >= cWhite ? '#000000' : '#FFFFFF';
+
+      const hsl = rgbToHsl(hexToRgb(btnHex));
+      const hoverHex = rgbToHex(hslToRgb({ h: hsl.h, s: hsl.s, l: Math.max(10, Math.min(90, hsl.l + (state.mode === 'light' ? -7 : 7))) }));
+      const rgb = hexToRgb(btnHex);
+
+      root.style.setProperty('--accent', btnHex);
+      root.style.setProperty('--accent-hover', hoverHex);
+      root.style.setProperty('--accent-contrast', btnText);
+      root.style.setProperty('--accent-text', txt.hex);
+      root.style.setProperty('--accent-soft', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`);
+      root.style.setProperty('--mention-bg', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18)`);
+      root.style.setProperty('--mention-border', btnHex);
+
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', s.dataset.hex.toUpperCase() === state.rawAccent.toUpperCase()));
+      document.getElementById('colorPicker').value = state.rawAccent;
+      document.getElementById('colorHex').value = state.rawAccent.toUpperCase();
+
+      const btnRatio = contrast(btnHex, btnText).toFixed(2);
+      const txtRatio = contrast(txt.hex, base).toFixed(2);
+      document.getElementById('wcagBox').innerHTML =
+        `<div><strong>Proteção WCAG AA (≥ 4.5:1)</strong></div>` +
+        `<div>Texto sobre botão: <span class="wcag-ok">${btnRatio}:1 ✓ AA</span> (${btnText})</div>` +
+        `<div>Texto/menção no fundo: <span class="wcag-ok">${txtRatio}:1 ✓ AA</span> (${txt.hex})</div>` +
+        (acc.adjusted || txt.adjusted ? `<span class="wcag-warn">Tom calibrado automaticamente para o modo ${state.mode.toUpperCase()}.</span>` : '');
+    }
+    function setMode(m) { state.mode = m; applyTheme(); }
+    function setAccent(hex) { if (hexToRgb(hex)) { state.rawAccent = hex.toUpperCase(); applyTheme(); } }
+    function switchView(v) {
+      document.getElementById('viewApp').classList.toggle('hidden', v !== 'app');
+      document.getElementById('viewLogin').classList.toggle('hidden', v !== 'login');
+      document.getElementById('btnViewApp').classList.toggle('active', v === 'app');
+      document.getElementById('btnViewLogin').classList.toggle('active', v === 'login');
+    }
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('hidden'); }
+    function toggleReact(el) {
+      const span = el.querySelector('span');
+      const mine = el.classList.toggle('mine');
+      span.textContent = Number(span.textContent) + (mine ? 1 : -1);
+    }
+
+    const grid = document.getElementById('presetGrid');
+    PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'swatch';
+      b.dataset.hex = p.hex;
+      b.style.background = p.hex;
+      b.title = `${p.name} (${p.hex})`;
+      b.onclick = () => setAccent(p.hex);
+      grid.appendChild(b);
+    });
+    applyTheme();
+  </script>
+</body>
+</html>
