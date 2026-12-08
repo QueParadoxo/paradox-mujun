@@ -1,9 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { useAuth, useUserId } from '../features/auth/useAuth';
+import { useChannelPermissions } from '../features/channels/useChannelPermissions';
 import { ChannelSidebar } from '../features/channels/ChannelSidebar';
 import { DmSidebar } from '../features/dms/DmSidebar';
 import { FriendsView } from '../features/friends/FriendsView';
+import { useTimedOut } from '../features/servers/useTimedOut';
+import { ChannelChat } from '../features/messages/ChannelChat';
+import { useServerPresence } from '../features/servers/useServerPresence';
 import { ChatArea } from '../features/messages/ChatArea';
 import { UserPanel } from '../features/profile/UserPanel';
 import { HomeWelcome, ServerCenterState } from '../features/servers/HomeWelcome';
@@ -57,6 +61,11 @@ export default function AppShell() {
   const structure = useServerStructure(server?.id);
   const members = useServerMembers(server?.id, server?.ownerId);
   const permissions = useServerPermissions(server?.id);
+  const channelPermissions = useChannelPermissions(server ? channelId : undefined);
+  const online = useServerPresence(server?.id, userId);
+  const timedOut = useTimedOut(
+    members.data?.members.find((m) => m.user.id === userId)?.timedOutUntil,
+  );
 
   const serverPending = Boolean(serverId) && servers.isPending;
   const navVisible = isNarrow && navOpen;
@@ -121,10 +130,27 @@ export default function AppShell() {
   let center;
   if (server && textChannel) {
     center = (
-      <ChatArea
-        key={`${server.id}/${textChannel.id}`}
-        conversationKey={`${server.id}/${textChannel.id}`}
-        kind="channel"
+      <ChannelChat
+        key={`${userId}/${server.id}/${textChannel.id}`}
+        channelId={textChannel.id}
+        canSend={
+          channelPermissions.isSuccess &&
+          Boolean(members.data) &&
+          channelPermissions.data.canSend &&
+          !timedOut
+        }
+        canManage={channelPermissions.isSuccess && channelPermissions.data.canManage}
+        blockReason={
+          channelPermissions.isError
+            ? 'Não foi possível verificar as permissões deste canal. Tente novamente.'
+            : !channelPermissions.isSuccess || !members.data
+              ? 'Verificando permiss\u00f5es...'
+              : timedOut
+                ? 'Voc\u00ea est\u00e1 em castigo e n\u00e3o pode enviar mensagens.'
+                : !channelPermissions.data.canSend
+                  ? 'Voc\u00ea n\u00e3o tem permiss\u00e3o para enviar mensagens.'
+                  : undefined
+        }
         title={textChannel.name}
         topic={textChannel.topic || undefined}
         roleOf={roleOf}
@@ -240,6 +266,7 @@ export default function AppShell() {
         >
           <MemberList
             id={MEMBERS_PANEL_ID}
+            online={online}
             members={members.data?.members}
             error={members.isError ? messageOf(members.error) : null}
           />

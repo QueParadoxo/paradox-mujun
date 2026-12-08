@@ -382,3 +382,38 @@
     padding: 0 10px 10px;
   }
 }
+.message-actions {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.message-actions button,
+.message-action,
+.composer-context button {
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.message-actions button:hover,
+.message-action:hover,
+.composer-context button:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+.message-status,
+.composer-context {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.msg-reply {
+  display: block;
+  text-align: left;
+  background: transparent;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  max-width: 100%;
+  cursor: pointer;
+}

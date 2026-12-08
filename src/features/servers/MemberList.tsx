@@ -1,3 +1,5 @@
+import type { PresenceStatus } from '../../types/domain';
+import { groupMembers } from './memberGroups';
 import { roleStyle } from '../messages/mentionColors';
 import { useThemeSettings } from '../settings/useThemeSettings';
 import { Crown } from 'lucide-react';
@@ -10,20 +12,19 @@ interface Props {
   /** `undefined` enquanto carrega. */
   members: ServerMember[] | undefined;
   error: string | null;
+  online: Record<string, PresenceStatus>;
 }
 
-const byName = (a: ServerMember, b: ServerMember) =>
-  a.user.displayName.localeCompare(b.user.displayName, 'pt-BR');
+const STATUS_LABEL: Record<PresenceStatus, string> = {
+  online: 'Online',
+  idle: 'Ausente',
+  dnd: 'N\u00e3o perturbe',
+  offline: 'Offline',
+};
 
-/** Membros reais agrupados em Dono / Membros (presença em tempo real chega no Lote 1B-2). */
-export function MemberList({ id, members, error }: Props) {
+export function MemberList({ id, members, error, online }: Props) {
   const { themeMode } = useThemeSettings();
-  const groups = members
-    ? [
-        { key: 'owner', label: 'Dono', list: members.filter((m) => m.isOwner) },
-        { key: 'members', label: 'Membros', list: members.filter((m) => !m.isOwner).sort(byName) },
-      ]
-    : [];
+  const groups = members ? groupMembers(members, online) : [];
 
   return (
     <aside className="right-panel" id={id} aria-label="Membros">
@@ -54,8 +55,11 @@ export function MemberList({ id, members, error }: Props) {
                   const { user, isOwner } = member;
                   const topRole = memberDisplayRole(member);
                   return (
-                    <li key={user.id} className="member-row">
-                      <Avatar user={user} size={32} />
+                    <li
+                      key={user.id}
+                      className={group.offline ? 'member-row is-offline' : 'member-row'}
+                    >
+                      <Avatar user={user} status={online[user.id] ?? 'offline'} size={32} />
                       <span className="member-text">
                         <span className="member-name-row" style={roleStyle(topRole, themeMode)}>
                           <span className="member-name">{user.displayName}</span>
@@ -68,7 +72,9 @@ export function MemberList({ id, members, error }: Props) {
                             />
                           )}
                         </span>
-                        <span className="member-sub">@{user.username}</span>
+                        <span className="member-sub">
+                          {user.customStatus || STATUS_LABEL[online[user.id] ?? 'offline']}
+                        </span>
                       </span>
                     </li>
                   );

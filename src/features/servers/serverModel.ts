@@ -42,6 +42,7 @@ export interface ServerMember {
   user: User;
   isOwner: boolean;
   joinedAt: string;
+  timedOutUntil: string | null;
 }
 
 // O dono existe mesmo em servidores que só têm o cargo implícito @everyone.

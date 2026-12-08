@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { mentionsViewer, roleStyle } from './mentionColors';
 import { useThemeSettings } from '../settings/useThemeSettings';
@@ -10,6 +10,8 @@ import { formatTime, formatFullDate } from './format';
 
 interface Props {
   message: Message;
+  extra?: ReactNode;
+  onReplyClick?: () => void;
   /** Continuação de um grupo do mesmo autor (sem avatar nem nome). */
   grouped: boolean;
   role?: Role;
@@ -20,6 +22,8 @@ interface Props {
 
 export function MessageItem({
   message,
+  extra,
+  onReplyClick,
   grouped,
   role,
   roles = [],
@@ -41,7 +45,11 @@ export function MessageItem({
     .join(' ');
 
   return (
-    <article className={classes} aria-label={`${author.displayName}, ${time}`}>
+    <article
+      id={`message-${message.id}`}
+      className={classes}
+      aria-label={`${author.displayName}, ${time}`}
+    >
       <div className="msg-gutter">
         {grouped ? (
           <time className="msg-time-hover" dateTime={message.createdAt}>
@@ -53,9 +61,12 @@ export function MessageItem({
       </div>
       <div className="msg-body">
         {message.replyTo && (
-          <div className="msg-reply">
-            Respondendo a {getUser(message.replyTo.authorId).displayName}: {message.replyTo.excerpt}
-          </div>
+          <button type="button" className="msg-reply" onClick={onReplyClick}>
+            {message.replyTo.authorId
+              ? `Respondendo a ${getUser(message.replyTo.authorId).displayName}: `
+              : ''}
+            {message.replyTo.excerpt}
+          </button>
         )}
         {!grouped && (
           <div className="msg-meta" style={roleStyle(role, themeMode)}>
@@ -71,6 +82,7 @@ export function MessageItem({
           </div>
         )}
         <MessageContent segments={message.content} roles={roles} users={users} />
+        {extra}
         {message.reactions && message.reactions.length > 0 && (
           <Reactions initial={message.reactions} />
         )}

@@ -281,7 +281,7 @@ export async function fetchServerMembers(
   const db = getSupabase();
   const { data: members, error } = await db
     .from('server_members')
-    .select('user_id, joined_at')
+    .select('user_id, joined_at, timed_out_until')
     .eq('server_id', serverId);
   if (error) fail('server_members.select', error);
   if (!members.length) return { members: [], roles: [] };
@@ -326,6 +326,7 @@ export async function fetchServerMembers(
           user: profileToUser(profile),
           isOwner: m.user_id === ownerId,
           joinedAt: m.joined_at,
+          timedOutUntil: m.timed_out_until,
         },
       ];
     }),

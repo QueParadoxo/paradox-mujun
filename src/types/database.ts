@@ -144,9 +144,33 @@ export type InvitePreviewRow = {
   reason: string | null;
 };
 
+export type MessageRow = {
+  id: string;
+  channel_id: string | null;
+  dm_channel_id: string | null;
+  author_id: string;
+  reply_to_message_id: string | null;
+  content: string;
+  is_pinned: boolean;
+  pinned_by: string | null;
+  pinned_at: string | null;
+  mentions_everyone: boolean;
+  edited_at: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
+      messages: {
+        Row: MessageRow;
+        Insert: Pick<MessageRow, 'id' | 'channel_id' | 'author_id' | 'content'> &
+          Partial<Pick<MessageRow, 'reply_to_message_id'>>;
+        Update: Partial<Pick<MessageRow, 'content' | 'deleted_at'>>;
+        Relationships: [];
+      };
       profiles: {
         Row: ProfileRow;
         Insert: never;
@@ -211,6 +235,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      has_channel_permission: {
+        Args: { p_channel_id: string; p_user_id: string; p_required_bit: number };
+        Returns: boolean;
+      };
       is_username_available: {
         Args: { p_username: string };
         Returns: boolean;
