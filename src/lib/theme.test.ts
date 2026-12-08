@@ -103,7 +103,7 @@ describe('resolveAccentTokens', () => {
     }
   });
 
-  it('gera as 8 variáveis CSS do destaque', () => {
+  it('gera as variáveis CSS do destaque', () => {
     const vars = accentTokensToCssVars(resolveAccentTokens('#10B981', 'dark').tokens);
     expect(Object.keys(vars)).toEqual([
       '--accent',
@@ -112,8 +112,6 @@ describe('resolveAccentTokens', () => {
       '--accent-text',
       '--accent-soft',
       '--accent-glow',
-      '--mention-bg',
-      '--mention-border',
     ]);
     expect(vars['--accent-soft']).toMatch(/^rgba\(\d+, \d+, \d+, 0\.16\)$/);
   });

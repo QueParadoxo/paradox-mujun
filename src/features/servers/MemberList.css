@@ -76,16 +76,10 @@
 .member-name {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--role-text, var(--text-primary));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.member-name.role-owner {
-  color: var(--role-owner);
-}
-.member-name.role-mod {
-  color: var(--role-mod);
 }
 .owner-crown {
   color: var(--role-owner);

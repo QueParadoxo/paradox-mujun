@@ -22,7 +22,7 @@
             for (var name in vars) {
               var value = vars[name];
               if (
-                /^--(accent|mention)[a-z-]*$/.test(name) &&
+                /^--accent[a-z-]*$/.test(name) &&
                 typeof value === 'string' &&
                 /^[#(),.%\w\s-]{1,80}$/.test(value)
               ) {

@@ -165,6 +165,25 @@ export type Database = {
         Update: ServerUpdate;
         Relationships: [];
       };
+      roles: {
+        Row: {
+          id: string;
+          server_id: string;
+          name: string;
+          color: string | null;
+          position: number;
+          is_everyone: boolean;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      member_roles: {
+        Row: { server_id: string; user_id: string; role_id: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       server_members: {
         Row: ServerMemberRow;
         Insert: never;

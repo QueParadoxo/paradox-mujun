@@ -213,8 +213,6 @@ export interface AccentTokens {
   accentText: string;
   accentSoft: string;
   accentGlow: string;
-  mentionBg: string;
-  mentionBorder: string;
 }
 
 export interface ResolvedAccent {
@@ -279,8 +277,6 @@ export function resolveAccentTokens(rawAccent: string | null, mode: ThemeMode): 
       accentText: text,
       accentSoft: `rgba(${rgb}, 0.16)`,
       accentGlow: `0 8px 20px rgba(${rgb}, 0.28)`,
-      mentionBg: `rgba(${rgb}, 0.15)`,
-      mentionBorder: accent,
     },
   };
 }
@@ -294,7 +290,5 @@ export function accentTokensToCssVars(tokens: AccentTokens): Record<string, stri
     '--accent-text': tokens.accentText,
     '--accent-soft': tokens.accentSoft,
     '--accent-glow': tokens.accentGlow,
-    '--mention-bg': tokens.mentionBg,
-    '--mention-border': tokens.mentionBorder,
   };
 }

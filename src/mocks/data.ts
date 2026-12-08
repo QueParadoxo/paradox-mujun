@@ -95,17 +95,21 @@ export const currentProfile = {
 
 /** Cargos fictícios da prévia em Configurações > Aparência. */
 export const previewRoles: Role[] = [
-  { id: 'r-owner', name: 'Dono', groupLabel: 'Dono', tone: 'owner', position: 3 },
+  { id: 'r-owner', name: 'Dono', color: '#D99324', position: 3 },
   {
     id: 'r-mod',
     name: 'Moderador',
-    groupLabel: 'Moderadores',
-    tone: 'mod',
+    color: '#23885D',
     badge: 'MOD',
     position: 2,
   },
-  { id: 'r-member', name: '@everyone', groupLabel: 'Membros', position: 0 },
+  { id: 'r-member', name: '@everyone', color: null, position: 0 },
 ];
+
+export function previewRoleOf(userId: string) {
+  const assigned: Record<string, string> = { [CURRENT_USER_ID]: 'r-owner', 'u-renata': 'r-mod' };
+  return previewRoles.find((role) => role.id === assigned[userId]);
+}
 
 /** Data fictícia relativa a hoje (dias atrás, hora, minuto), em ISO. */
 function at(daysAgo: number, hour: number, minute: number): string {
@@ -131,7 +135,12 @@ export const messagesByChannel: Record<string, Message[]> = {
       id: 'd1',
       authorId: 'u-renata',
       createdAt: at(0, 13, 50),
-      content: [{ type: 'text', text: 'Viu as prévias novas? A D ficou incrível no OLED.' }],
+      content: [
+        { type: 'mention', userId: CURRENT_USER_ID },
+        { type: 'text', text: ', viu as prévias novas? Testei o tema ' },
+        { type: 'code', text: 'OLED' },
+        { type: 'text', text: '.' },
+      ],
     },
     {
       id: 'd2',
@@ -179,7 +188,8 @@ export const appearancePreviewMessages: Message[] = [
     authorId: 'u-renata',
     createdAt: at(0, 14, 25),
     content: [
-      { type: 'text', text: 'Olha como o destaque e o ' },
+      { type: 'broadcast', audience: 'here' },
+      { type: 'text', text: ', olha como o destaque e o ' },
       { type: 'code', text: 'código' },
       { type: 'text', text: ' ficam neste tema! Spoiler: ' },
       { type: 'spoiler', text: 'contraste AA garantido' },
@@ -193,7 +203,10 @@ export const appearancePreviewMessages: Message[] = [
     content: [
       { type: 'text', text: 'Ficou ótimo ' },
       { type: 'mention', userId: 'u-renata' },
-      { type: 'text', text: '!' },
+      { type: 'text', text: '! O cargo ' },
+      { type: 'roleMention', roleId: 'r-mod' },
+      { type: 'text', text: ' também ficou legível.' },
+      { type: 'codeblock', language: 'CSS', code: 'color: inherit;' },
     ],
     reactions: [{ emoji: '🛡️', label: 'escudo', count: 2, mine: true }],
   },

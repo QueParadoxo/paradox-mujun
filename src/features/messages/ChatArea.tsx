@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { getUser, messagesByChannel, typingByChannel } from '../../mocks/data';
-import type { Role } from '../../types/domain';
+import type { Role, User } from '../../types/domain';
 import { MessageItem } from './MessageItem';
 import { buildFeed } from './format';
 import { sendLocalMessage, useLocalMessages } from './localMessages';
@@ -23,6 +23,9 @@ interface Props {
   kind: 'channel' | 'dm';
   title: string;
   topic?: string;
+  roles?: Role[];
+  viewerRoleIds?: string[];
+  users?: User[];
   roleOf?: (userId: string) => Role | undefined;
   /** Mostrado só em tela estreita: abre a gaveta de canais/servidores. */
   onOpenNav?: () => void;
@@ -36,6 +39,9 @@ export function ChatArea({
   title,
   topic,
   roleOf,
+  roles,
+  viewerRoleIds,
+  users,
   onOpenNav,
   members,
 }: Props) {
@@ -137,6 +143,9 @@ export function ChatArea({
               key={item.key}
               message={item.message}
               grouped={item.grouped}
+              roles={roles}
+              viewerRoleIds={viewerRoleIds}
+              users={users}
               role={roleOf?.(item.message.authorId)}
             />
           ),

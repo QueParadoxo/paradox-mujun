@@ -64,8 +64,11 @@
   --accent-text: #b794ff;
   --accent-soft: rgba(124, 58, 237, 0.16);
   --accent-glow: 0 8px 20px rgba(124, 58, 237, 0.28);
-  --mention-bg: rgba(124, 58, 237, 0.15);
-  --mention-border: #7c3aed;
+  --mention-text: #c0c4f2;
+  --mention-bg: rgb(146 153 215 / 15%);
+  --mention-bg-hover: rgb(146 153 215 / 23%);
+  --mention-highlight-bar: #e6aa41;
+  --mention-highlight-bg: rgb(224 155 40 / 12%);
 
   /* Estados */
   --success: #10b981;
@@ -79,7 +82,6 @@
 
   /* Cores de cargo (dados fictícios até o Lote 3) */
   --role-owner: #f59e0b;
-  --role-mod: #c084fc;
 
   /* Texto fixo sobre cores sólidas (avatares, badges vermelhos, botão perigo) */
   --on-solid: #ffffff;
@@ -138,6 +140,11 @@
 }
 
 [data-theme='light'] {
+  --mention-text: #454779;
+  --mention-bg: rgb(103 108 165 / 13%);
+  --mention-bg-hover: rgb(103 108 165 / 21%);
+  --mention-highlight-bar: #a76308;
+  --mention-highlight-bg: rgb(231 166 45 / 16%);
   color-scheme: light;
   --bg-rail: #ececf2;
   --bg-sidebar: #f4f4f8;
@@ -181,7 +188,6 @@
   --danger: #be123c;
   --status-offline: #94a3b8;
   --role-owner: #b45309;
-  --role-mod: #7e22ce;
 
   --brand-bg: #f7f5fd;
   --brand-glow-a: rgba(124, 58, 237, 0.2);

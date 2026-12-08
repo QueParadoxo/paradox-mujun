@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { mentionsViewer, roleStyle } from './mentionColors';
+import { useThemeSettings } from '../settings/useThemeSettings';
 import { CURRENT_USER_ID } from '../../mocks/data';
 import { useUserLookup } from '../profile/useCurrentUser';
-import type { Message, Reaction, Role } from '../../types/domain';
+import type { Message, Reaction, Role, User } from '../../types/domain';
 import { MessageContent } from './MessageContent';
 import { formatTime, formatFullDate } from './format';
 
@@ -11,13 +13,27 @@ interface Props {
   /** Continuação de um grupo do mesmo autor (sem avatar nem nome). */
   grouped: boolean;
   role?: Role;
+  roles?: readonly Role[];
+  viewerRoleIds?: readonly string[];
+  users?: readonly User[];
 }
 
-export function MessageItem({ message, grouped, role }: Props) {
-  const getUser = useUserLookup();
+export function MessageItem({
+  message,
+  grouped,
+  role,
+  roles = [],
+  viewerRoleIds = [],
+  users,
+}: Props) {
+  const getUser = useUserLookup(users);
+  const viewer = getUser(CURRENT_USER_ID);
+  const { themeMode } = useThemeSettings();
   const author = getUser(message.authorId);
   const mentionsMe = message.content.some(
-    (s) => s.type === 'mention' && s.userId === CURRENT_USER_ID,
+    (s) =>
+      (s.type === 'mention' || s.type === 'broadcast' || s.type === 'roleMention') &&
+      mentionsViewer(s, viewer.id, viewerRoleIds),
   );
   const time = formatTime(message.createdAt);
   const classes = ['msg', grouped ? 'is-grouped' : '', mentionsMe ? 'is-mentioned' : '']
@@ -42,11 +58,9 @@ export function MessageItem({ message, grouped, role }: Props) {
           </div>
         )}
         {!grouped && (
-          <div className="msg-meta">
-            <span className={role?.tone ? `msg-author role-${role.tone}` : 'msg-author'}>
-              {author.displayName}
-            </span>
-            {role?.badge && <span className="soft-badge">{role.badge}</span>}
+          <div className="msg-meta" style={roleStyle(role, themeMode)}>
+            <span className="msg-author">{author.displayName}</span>
+            {role?.badge && <span className="role-badge">{role.badge}</span>}
             <time
               className="msg-time"
               dateTime={message.createdAt}
@@ -56,7 +70,7 @@ export function MessageItem({ message, grouped, role }: Props) {
             </time>
           </div>
         )}
-        <MessageContent segments={message.content} />
+        <MessageContent segments={message.content} roles={roles} users={users} />
         {message.reactions && message.reactions.length > 0 && (
           <Reactions initial={message.reactions} />
         )}

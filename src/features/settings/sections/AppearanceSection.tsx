@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { ACCENT_PRESETS, MIN_TEXT_RATIO, normalizeHex, type ThemeMode } from '../../../lib/theme';
-import { appearancePreviewMessages, previewRoles } from '../../../mocks/data';
+import { appearancePreviewMessages, previewRoles, previewRoleOf } from '../../../mocks/data';
 import { MessageItem } from '../../messages/MessageItem';
 import '../../messages/ChatArea.css';
 import { useThemeSettings } from '../useThemeSettings';
@@ -23,7 +23,6 @@ export default function AppearanceSection() {
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const hexValue = hexDraft ?? source;
   const hexInvalid = hexDraft !== null && normalizeHex(hexDraft) === null;
-  const roles = previewRoles;
 
   const commitHex = () => {
     if (hexDraft === null) return;
@@ -84,11 +83,9 @@ export default function AppearanceSection() {
               key={m.id}
               message={m}
               grouped={false}
-              role={
-                m.authorId === 'u-renata'
-                  ? roles.find((r) => r.tone === 'mod')
-                  : roles.find((r) => r.tone === 'owner')
-              }
+              role={previewRoleOf(m.authorId)}
+              roles={previewRoles}
+              viewerRoleIds={['r-owner']}
             />
           ))}
         </div>
@@ -224,7 +221,7 @@ export default function AppearanceSection() {
             ({resolvedAccent.tokens.accentContrast})
           </div>
           <div>
-            Texto/menção no fundo:{' '}
+            Texto de interface no fundo:{' '}
             <span className={okText ? 'wcag-ok' : 'wcag-fail'}>
               {resolvedAccent.textRatio.toFixed(2)}:1 {okText ? '✓ AA' : '✗'}
             </span>{' '}

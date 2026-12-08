@@ -1,5 +1,5 @@
 import type { CategoryRow, ChannelRow, DbChannelType, ServerRow } from '../../types/database';
-import type { User } from '../../types/domain';
+import type { Role, User } from '../../types/domain';
 import { initialsOf } from '../profile/profileMapping';
 
 /** Servidor na barra lateral (dados reais de `servers` + `server_members`). */
@@ -38,9 +38,17 @@ export interface ServerStructure {
 }
 
 export interface ServerMember {
+  roles: Role[];
   user: User;
   isOwner: boolean;
   joinedAt: string;
+}
+
+// O dono existe mesmo em servidores que só têm o cargo implícito @everyone.
+const ownerRole: Role = { id: 'owner', name: 'Dono', color: '#D99324', position: 0 };
+export function memberDisplayRole(member?: ServerMember) {
+  const top = member?.roles[0];
+  return member?.isOwner && !top?.position && !top?.color ? ownerRole : top;
 }
 
 export function toServerSummary(row: ServerRow, joinedAt: string): ServerSummary {

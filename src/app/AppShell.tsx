@@ -10,7 +10,7 @@ import { HomeWelcome, ServerCenterState } from '../features/servers/HomeWelcome'
 import { MemberList } from '../features/servers/MemberList';
 import { ServerRail } from '../features/servers/ServerRail';
 import { AddServerModal } from '../features/servers/ServerModals';
-import { firstTextChannel } from '../features/servers/serverModel';
+import { firstTextChannel, memberDisplayRole } from '../features/servers/serverModel';
 import {
   useMyServers,
   useServerMembers,
@@ -20,21 +20,20 @@ import {
 import type { SettingsSection } from '../features/settings/settingsSections';
 import { messageOf } from '../lib/errors';
 import { NARROW_QUERY, useMediaQuery } from '../lib/useMediaQuery';
-import { CURRENT_USER_ID, directConversations, friends, getUser } from '../mocks/data';
-import type { Role } from '../types/domain';
+import {
+  CURRENT_USER_ID,
+  directConversations,
+  friends,
+  getUser,
+  previewRoleOf,
+  previewRoles,
+} from '../mocks/data';
 import './AppShell.css';
 
 const SettingsOverlay = lazy(() => import('../features/settings/SettingsOverlay'));
 
 const MEMBERS_PANEL_ID = 'members-panel';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled])';
-const OWNER_ROLE: Role = {
-  id: 'owner',
-  name: 'Dono',
-  groupLabel: 'Dono',
-  tone: 'owner',
-  position: 1,
-};
 
 /**
  * Casca de 4 colunas: servidores | canais/DMs | chat | membros.
@@ -116,7 +115,7 @@ export default function AppShell() {
   // Mensagens ainda são locais (Lote 1B-2): o "eu" dos mocks é o usuário logado.
   const roleOf = (authorId: string) => {
     const id = authorId === CURRENT_USER_ID ? userId : authorId;
-    return server && id === server.ownerId ? OWNER_ROLE : undefined;
+    return memberDisplayRole(members.data?.members.find((m) => m.user.id === id));
   };
 
   let center;
@@ -129,6 +128,11 @@ export default function AppShell() {
         title={textChannel.name}
         topic={textChannel.topic || undefined}
         roleOf={roleOf}
+        roles={members.data?.roles}
+        users={members.data?.members.map((m) => m.user)}
+        viewerRoleIds={members.data?.members
+          .find((m) => m.user.id === userId)
+          ?.roles.map((r) => r.id)}
         onOpenNav={openNav}
         members={{
           open: membersVisible,
@@ -154,6 +158,9 @@ export default function AppShell() {
         key={conversation.id}
         conversationKey={`dm/${conversation.id}`}
         kind="dm"
+        roleOf={previewRoleOf}
+        roles={previewRoles}
+        viewerRoleIds={['r-owner']}
         title={user.displayName}
         topic={user.customStatus}
         onOpenNav={openNav}
@@ -233,7 +240,7 @@ export default function AppShell() {
         >
           <MemberList
             id={MEMBERS_PANEL_ID}
-            members={members.data}
+            members={members.data?.members}
             error={members.isError ? messageOf(members.error) : null}
           />
         </div>

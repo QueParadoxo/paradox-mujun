@@ -1,6 +1,8 @@
+import { roleStyle } from '../messages/mentionColors';
+import { useThemeSettings } from '../settings/useThemeSettings';
 import { Crown } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
-import type { ServerMember } from './serverModel';
+import { memberDisplayRole, type ServerMember } from './serverModel';
 import './MemberList.css';
 
 interface Props {
@@ -15,6 +17,7 @@ const byName = (a: ServerMember, b: ServerMember) =>
 
 /** Membros reais agrupados em Dono / Membros (presença em tempo real chega no Lote 1B-2). */
 export function MemberList({ id, members, error }: Props) {
+  const { themeMode } = useThemeSettings();
   const groups = members
     ? [
         { key: 'owner', label: 'Dono', list: members.filter((m) => m.isOwner) },
@@ -47,22 +50,29 @@ export function MemberList({ id, members, error }: Props) {
                 {group.label} — {group.list.length}
               </h3>
               <ul className="member-list">
-                {group.list.map(({ user, isOwner }) => (
-                  <li key={user.id} className="member-row">
-                    <Avatar user={user} size={32} />
-                    <span className="member-text">
-                      <span className="member-name-row">
-                        <span className={isOwner ? 'member-name role-owner' : 'member-name'}>
-                          {user.displayName}
+                {group.list.map((member) => {
+                  const { user, isOwner } = member;
+                  const topRole = memberDisplayRole(member);
+                  return (
+                    <li key={user.id} className="member-row">
+                      <Avatar user={user} size={32} />
+                      <span className="member-text">
+                        <span className="member-name-row" style={roleStyle(topRole, themeMode)}>
+                          <span className="member-name">{user.displayName}</span>
+                          {topRole?.badge && <span className="role-badge">{topRole.badge}</span>}
+                          {isOwner && (
+                            <Crown
+                              size={13}
+                              className="owner-crown"
+                              aria-label="Dono do servidor"
+                            />
+                          )}
                         </span>
-                        {isOwner && (
-                          <Crown size={13} className="owner-crown" aria-label="Dono do servidor" />
-                        )}
+                        <span className="member-sub">@{user.username}</span>
                       </span>
-                      <span className="member-sub">@{user.username}</span>
-                    </span>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}

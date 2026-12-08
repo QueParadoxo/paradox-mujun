@@ -19,25 +19,26 @@ export interface User {
   avatarUrl?: string;
 }
 
-export type RoleTone = 'owner' | 'mod';
-
 export interface Role {
   id: string;
   name: string;
-  /** Plural usado no cabeçalho do grupo da lista de membros. */
-  groupLabel: string;
-  tone?: RoleTone;
+  color: string | null;
   /** Badge curto ao lado do nome nas mensagens (ex.: MOD). */
   badge?: string;
   position: number;
 }
 
 /** Conteúdo de mensagem já estruturado (o parser seguro de Markdown entra no Lote 4). */
+export type MentionSegment =
+  | { type: 'mention'; userId: string }
+  | { type: 'broadcast'; audience: 'everyone' | 'here' }
+  | { type: 'roleMention'; roleId: string };
+
 export type MessageSegment =
   | { type: 'text'; text: string }
   | { type: 'bold'; text: string }
   | { type: 'code'; text: string }
-  | { type: 'mention'; userId: string }
+  | MentionSegment
   | { type: 'spoiler'; text: string }
   | { type: 'codeblock'; language?: string; code: string };
 

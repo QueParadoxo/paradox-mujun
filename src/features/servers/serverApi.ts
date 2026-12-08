@@ -1,3 +1,4 @@
+import type { Role } from '../../types/domain';
 import { FriendlyError, friendlyDataError, logSupabaseError } from '../../lib/errors';
 import {
   AVATARS_BUCKET,
@@ -276,32 +277,59 @@ export async function deleteCategory(categoryId: string): Promise<void> {
 export async function fetchServerMembers(
   serverId: string,
   ownerId: string,
-): Promise<ServerMember[]> {
+): Promise<{ members: ServerMember[]; roles: Role[] }> {
   const db = getSupabase();
   const { data: members, error } = await db
     .from('server_members')
     .select('user_id, joined_at')
     .eq('server_id', serverId);
   if (error) fail('server_members.select', error);
-  if (!members.length) return [];
+  if (!members.length) return { members: [], roles: [] };
 
-  const { data: profiles, error: pErr } = await db
-    .from('profiles')
-    .select(PROFILE_COLUMNS)
-    .in(
-      'id',
-      members.map((m) => m.user_id),
-    );
+  const [profileResult, roleResult, assignmentResult] = await Promise.all([
+    db
+      .from('profiles')
+      .select(PROFILE_COLUMNS)
+      .in(
+        'id',
+        members.map((m) => m.user_id),
+      ),
+    db
+      .from('roles')
+      .select('id, name, color, position, is_everyone')
+      .eq('server_id', serverId)
+      .order('position', { ascending: false })
+      .order('id'),
+    db.from('member_roles').select('user_id, role_id').eq('server_id', serverId),
+  ]);
+  const { data: profiles, error: pErr } = profileResult;
+  if (roleResult.error) fail('roles.select(members)', roleResult.error);
+  if (assignmentResult.error) fail('member_roles.select', assignmentResult.error);
   if (pErr) fail('profiles.select(members)', pErr);
 
   const byId = new Map<string, ProfileRow>(profiles.map((p) => [p.id, p]));
-  return members.flatMap((m) => {
-    const profile = byId.get(m.user_id);
-    if (!profile) return [];
-    return [
-      { user: profileToUser(profile), isOwner: m.user_id === ownerId, joinedAt: m.joined_at },
-    ];
-  });
+  const roles = roleResult.data.map((r) => ({ ...r, badge: r.is_everyone ? undefined : r.name }));
+  const assigned = new Map<string, Set<string>>();
+  for (const { user_id, role_id } of assignmentResult.data) {
+    const ids = assigned.get(user_id) ?? new Set<string>();
+    ids.add(role_id);
+    assigned.set(user_id, ids);
+  }
+  return {
+    roles,
+    members: members.flatMap((m) => {
+      const profile = byId.get(m.user_id);
+      if (!profile) return [];
+      return [
+        {
+          roles: roles.filter((r) => r.is_everyone || assigned.get(m.user_id)?.has(r.id)),
+          user: profileToUser(profile),
+          isOwner: m.user_id === ownerId,
+          joinedAt: m.joined_at,
+        },
+      ];
+    }),
+  };
 }
 
 // ---------------------------------------------------------------------------

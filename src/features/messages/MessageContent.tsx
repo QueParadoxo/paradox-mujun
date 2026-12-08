@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import type { MessageSegment } from '../../types/domain';
+import { mentionStyle } from './mentionColors';
+import { useThemeSettings } from '../settings/useThemeSettings';
+import type { MentionSegment, MessageSegment, Role, User } from '../../types/domain';
 import { useUserLookup } from '../profile/useCurrentUser';
 
 /**
@@ -8,7 +10,15 @@ import { useUserLookup } from '../profile/useCurrentUser';
  */
 type InlineMessageSegment = Exclude<MessageSegment, { type: 'codeblock' }>;
 
-export function MessageContent({ segments }: { segments: MessageSegment[] }) {
+interface MentionContext {
+  roles: readonly Role[];
+  users?: readonly User[];
+}
+
+export function MessageContent({
+  segments,
+  ...context
+}: { segments: MessageSegment[] } & MentionContext) {
   const inline: InlineMessageSegment[] = [];
   const blocks: { key: number; language?: string; code: string }[] = [];
   segments.forEach((segment, i) => {
@@ -24,7 +34,7 @@ export function MessageContent({ segments }: { segments: MessageSegment[] }) {
       {inline.length > 0 && (
         <div className="msg-text">
           {inline.map((segment, i) => (
-            <InlineSegment key={i} segment={segment} />
+            <InlineSegment key={i} segment={segment} {...context} />
           ))}
         </div>
       )}
@@ -40,7 +50,11 @@ export function MessageContent({ segments }: { segments: MessageSegment[] }) {
   );
 }
 
-function InlineSegment({ segment }: { segment: InlineMessageSegment }) {
+function InlineSegment({
+  segment,
+  roles,
+  users,
+}: { segment: InlineMessageSegment } & MentionContext) {
   switch (segment.type) {
     case 'text':
       return <>{segment.text}</>;
@@ -49,15 +63,28 @@ function InlineSegment({ segment }: { segment: InlineMessageSegment }) {
     case 'code':
       return <code className="inline-code">{segment.text}</code>;
     case 'mention':
-      return <Mention userId={segment.userId} />;
+    case 'broadcast':
+    case 'roleMention':
+      return <Mention segment={segment} roles={roles} users={users} />;
     case 'spoiler':
       return <Spoiler text={segment.text} />;
   }
 }
 
-function Mention({ userId }: { userId: string }) {
-  const getUser = useUserLookup();
-  return <span className="mention">@{getUser(userId).displayName}</span>;
+function Mention({ segment, roles, users }: { segment: MentionSegment } & MentionContext) {
+  const getUser = useUserLookup(users);
+  const { themeMode } = useThemeSettings();
+  const label =
+    segment.type === 'mention'
+      ? getUser(segment.userId).displayName
+      : segment.type === 'broadcast'
+        ? segment.audience
+        : (roles.find((r) => r.id === segment.roleId)?.name ?? 'cargo');
+  return (
+    <span className="mention" style={mentionStyle(segment, roles, themeMode)}>
+      @{label}
+    </span>
+  );
 }
 
 function Spoiler({ text }: { text: string }) {

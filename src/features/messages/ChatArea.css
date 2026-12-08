@@ -130,8 +130,8 @@
   background: var(--bg-hover);
 }
 .msg.is-mentioned {
-  background: var(--mention-bg);
-  border-left-color: var(--mention-border);
+  background: var(--mention-highlight-bg);
+  border-left-color: var(--mention-highlight-bar);
 }
 .msg-gutter {
   width: 38px;
@@ -171,13 +171,7 @@
 .msg-author {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary);
-}
-.role-owner {
-  color: var(--role-owner);
-}
-.role-mod {
-  color: var(--role-mod);
+  color: var(--role-text, var(--text-primary));
 }
 .msg-time {
   font-size: 11px;
@@ -200,7 +194,7 @@
   border-radius: 5px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  color: var(--accent-text);
+  color: var(--text-normal);
 }
 
 .code-block {
@@ -229,11 +223,14 @@
   color: var(--text-normal);
 }
 
+.mention:hover {
+  background: var(--mention-bg-hover);
+}
 .mention {
   padding: 1px 5px;
   border-radius: var(--radius-tag);
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--mention-bg);
+  color: var(--mention-text);
   font-weight: 600;
 }
 

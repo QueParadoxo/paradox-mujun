@@ -167,6 +167,19 @@ a {
   color: var(--danger);
 }
 
+/* A tinta original do cargo é preservada no fundo e na borda. */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-tag);
+  color: var(--role-text, var(--text-normal));
+  background: color-mix(in srgb, var(--role-ink, var(--text-muted)) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--role-ink, var(--text-muted)) 36%, transparent);
+}
+
 /* Etiquetas pequenas (MOD, Lote 6) */
 .soft-badge {
   font-size: 10px;
