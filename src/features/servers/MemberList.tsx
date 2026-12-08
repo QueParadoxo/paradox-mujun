@@ -1,3 +1,12 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { useUserId } from '../auth/useAuth';
+import { openDm } from '../friends/socialApi';
+import { socialKeys } from '../friends/useSocialData';
+import { ProfileCard } from '../profile/ProfileCard';
+import { messageOf } from '../../lib/errors';
+import type { User } from '../../types/domain';
 import type { PresenceStatus } from '../../types/domain';
 import { groupMembers } from './memberGroups';
 import { roleStyle } from '../messages/mentionColors';
@@ -24,6 +33,21 @@ const STATUS_LABEL: Record<PresenceStatus, string> = {
 
 export function MemberList({ id, members, error, online }: Props) {
   const { themeMode } = useThemeSettings();
+  const [selected, setSelected] = useState<User | null>(null);
+  const [profileError, setProfileError] = useState('');
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const userId = useUserId();
+  const startDm = async (user: User) => {
+    try {
+      const id = await openDm(user.id);
+      await client.invalidateQueries({ queryKey: socialKeys.dms(userId) });
+      setSelected(null);
+      navigate(`/channels/@me/${id}`);
+    } catch (e) {
+      setProfileError(messageOf(e));
+    }
+  };
   const groups = members ? groupMembers(members, online) : [];
 
   return (
@@ -59,7 +83,17 @@ export function MemberList({ id, members, error, online }: Props) {
                       key={user.id}
                       className={group.offline ? 'member-row is-offline' : 'member-row'}
                     >
-                      <Avatar user={user} status={online[user.id] ?? 'offline'} size={32} />
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        aria-label={`Abrir perfil de ${user.displayName}`}
+                        onClick={() => {
+                          setSelected(user);
+                          setProfileError('');
+                        }}
+                      >
+                        <Avatar user={user} status={online[user.id] ?? 'offline'} size={32} />
+                      </button>
                       <span className="member-text">
                         <span className="member-name-row" style={roleStyle(topRole, themeMode)}>
                           <span className="member-name">{user.displayName}</span>
@@ -83,6 +117,15 @@ export function MemberList({ id, members, error, online }: Props) {
             </section>
           ))}
       </div>
+      {profileError && <p role="alert">{profileError}</p>}
+      {selected && selected.id !== userId && (
+        <ProfileCard
+          user={selected}
+          status={online[selected.id] ?? 'offline'}
+          onClose={() => setSelected(null)}
+          onMessage={() => void startDm(selected)}
+        />
+      )}
     </aside>
   );
 }

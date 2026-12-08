@@ -15,11 +15,15 @@ function fail(context: string, error: unknown): never {
   logSupabaseError(context, error);
   throw new FriendlyError(friendlyDataError(error));
 }
-async function page(channelId: string, cursor?: ChatMessage): Promise<MessageRow[]> {
+async function page(
+  channelId: string,
+  kind: 'channel' | 'dm',
+  cursor?: ChatMessage,
+): Promise<MessageRow[]> {
   let q = getSupabase()
     .from('messages')
     .select('*')
-    .eq('channel_id', channelId)
+    .eq(kind === 'dm' ? 'dm_channel_id' : 'channel_id', channelId)
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
@@ -32,7 +36,11 @@ async function page(channelId: string, cursor?: ChatMessage): Promise<MessageRow
   if (error) fail('messages.select', error);
   return data;
 }
-export function useChannelMessages(channelId: string, userId: string) {
+export function useChannelMessages(
+  channelId: string,
+  userId: string,
+  kind: 'channel' | 'dm' = 'channel',
+) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -48,14 +56,14 @@ export function useChannelMessages(channelId: string, userId: string) {
     const db = getSupabase();
     const timers = new Map<string, ReturnType<typeof setTimeout>>();
     const channel = db
-      .channel(`room:channel:${channelId}`)
+      .channel(`room:${kind}:${channelId}`)
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: `channel_id=eq.${channelId}`,
+          filter: `${kind === 'dm' ? 'dm_channel_id' : 'channel_id'}=eq.${channelId}`,
         },
         ({ new: row }) => {
           if (!active) return;
@@ -70,7 +78,7 @@ export function useChannelMessages(channelId: string, userId: string) {
           event: 'UPDATE',
           schema: 'public',
           table: 'messages',
-          filter: `channel_id=eq.${channelId}`,
+          filter: `${kind === 'dm' ? 'dm_channel_id' : 'channel_id'}=eq.${channelId}`,
         },
         ({ new: row }) => {
           if (!active) return;
@@ -98,7 +106,7 @@ export function useChannelMessages(channelId: string, userId: string) {
         if (err) logSupabaseError(`realtime.messages.${status}`, err);
       });
     channelRef.current = channel;
-    void page(channelId)
+    void page(channelId, kind)
       .then((rows) => {
         if (!active) return;
         cursor.current = rows.at(-1);
@@ -125,12 +133,12 @@ export function useChannelMessages(channelId: string, userId: string) {
       channelRef.current = null;
       void db.removeChannel(channel);
     };
-  }, [channelId, userId]);
+  }, [channelId, userId, kind]);
   const loadOlder = useCallback(async () => {
     if (!hasMore || loadingPage.current || !cursor.current) return;
     loadingPage.current = true;
     try {
-      const rows = await page(channelId, cursor.current);
+      const rows = await page(channelId, kind, cursor.current);
       cursor.current = rows.at(-1) ?? cursor.current;
       setHasMore(rows.length === PAGE);
       setMessages((old) => mergeMessages(rows, old));
@@ -139,7 +147,7 @@ export function useChannelMessages(channelId: string, userId: string) {
     } finally {
       loadingPage.current = false;
     }
-  }, [channelId, hasMore]);
+  }, [channelId, hasMore, kind]);
   const loadThrough = useCallback(
     async (id: string): Promise<boolean> => {
       if (loadingPage.current) {
@@ -151,18 +159,18 @@ export function useChannelMessages(channelId: string, userId: string) {
         const { data: target, error: targetError } = await getSupabase()
           .from('messages')
           .select('id')
-          .eq('channel_id', channelId)
+          .eq(kind === 'dm' ? 'dm_channel_id' : 'channel_id', channelId)
           .eq('id', id)
           .is('deleted_at', null)
           .maybeSingle();
         if (targetError) fail('messages.reply.select', targetError);
         if (!target) {
-          setError('A mensagem citada foi apagada ou n?o est? dispon?vel.');
+          setError('A mensagem citada foi apagada ou não está disponível.');
           return false;
         }
         if (cursor.current) {
           const found = await findInOlderPages(id, async () => {
-            const rows = await page(channelId, cursor.current);
+            const rows = await page(channelId, kind, cursor.current);
             cursor.current = rows.at(-1) ?? cursor.current;
             const more = rows.length === PAGE;
             setHasMore(more);
@@ -171,27 +179,29 @@ export function useChannelMessages(channelId: string, userId: string) {
           });
           if (found) return true;
         }
-        setError('N?o foi poss?vel localizar a mensagem citada.');
+        setError('Não foi possível localizar a mensagem citada.');
         return false;
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'N?o foi poss?vel carregar a mensagem citada.');
+        setError(e instanceof Error ? e.message : 'Não foi possível carregar a mensagem citada.');
         return false;
       } finally {
         loadingPage.current = false;
       }
     },
-    [channelId],
+    [channelId, kind],
   );
   const sendRow = useCallback(
     async (m: ChatMessage) => {
       setMessages((old) => mergeMessages(old, [{ ...m, delivery: 'sending' }]));
-      const { error: err } = await getSupabase().from('messages').insert({
-        id: m.id,
-        channel_id: channelId,
-        author_id: userId,
-        content: m.content,
-        reply_to_message_id: m.reply_to_message_id,
-      });
+      const { error: err } = await getSupabase()
+        .from('messages')
+        .insert({
+          id: m.id,
+          ...(kind === 'dm' ? { dm_channel_id: channelId } : { channel_id: channelId }),
+          author_id: userId,
+          content: m.content,
+          reply_to_message_id: m.reply_to_message_id,
+        });
       if (err) {
         logSupabaseError('messages.insert', err);
         setError(friendlyDataError(err));
@@ -207,15 +217,15 @@ export function useChannelMessages(channelId: string, userId: string) {
           ),
         );
     },
-    [channelId, userId],
+    [channelId, userId, kind],
   );
   const send = useCallback(
     (content: string, reply: string | null) => {
       const now = new Date().toISOString();
       void sendRow({
         id: crypto.randomUUID(),
-        channel_id: channelId,
-        dm_channel_id: null,
+        channel_id: kind === 'channel' ? channelId : null,
+        dm_channel_id: kind === 'dm' ? channelId : null,
         author_id: userId,
         reply_to_message_id: reply,
         content,
@@ -229,7 +239,7 @@ export function useChannelMessages(channelId: string, userId: string) {
         updated_at: now,
       });
     },
-    [channelId, userId, sendRow],
+    [channelId, userId, kind, sendRow],
   );
   const update = useCallback(
     async (id: string, patch: { content?: string; deleted_at?: string }) => {
@@ -237,7 +247,7 @@ export function useChannelMessages(channelId: string, userId: string) {
         .from('messages')
         .update(patch)
         .eq('id', id)
-        .eq('channel_id', channelId)
+        .eq(kind === 'dm' ? 'dm_channel_id' : 'channel_id', channelId)
         .select('*');
       if (err) {
         logSupabaseError('messages.update', err);
@@ -251,7 +261,7 @@ export function useChannelMessages(channelId: string, userId: string) {
       setMessages((old) => applyMessageEvent(old, data[0]!));
       return true;
     },
-    [channelId],
+    [channelId, kind],
   );
   const throttle = useRef<() => void>(() => {});
   useEffect(() => {

@@ -1,21 +1,57 @@
-import { Plus, Search, Users } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+﻿import { useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { Plus, Users, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Avatar } from '../../components/Avatar';
-import { STATUS_LABEL, directConversations, friends, getUser } from '../../mocks/data';
+import { messageOf } from '../../lib/errors';
+import type { PresenceStatus } from '../../types/domain';
+import { useUserId } from '../auth/useAuth';
+import { hideDm, openDm } from '../friends/socialApi';
+import { socialKeys } from '../friends/useSocialData';
+import type { DmEntry, FriendEntry } from '../friends/socialModel';
 import '../channels/Sidebar.css';
-
-interface Props {
-  /** Conversa aberta ou `null` quando a lista de amigos está aberta. */
+export function DmSidebar({
+  activeConversationId,
+  onNavigate,
+  footer,
+  conversations,
+  friends,
+  presence,
+  pending,
+}: {
   activeConversationId: string | null;
   onNavigate?: () => void;
   footer: ReactNode;
-}
-
-export function DmSidebar({ activeConversationId, onNavigate, footer }: Props) {
-  const pending = friends.filter((f) => f.state === 'incoming').length;
-  const friendsActive = activeConversationId === null;
-
+  conversations: DmEntry[];
+  friends: FriendEntry[];
+  presence: Record<string, PresenceStatus>;
+  pending: number;
+}) {
+  const [choosing, setChoosing] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const userId = useUserId()!;
+  const open = async (id: string) => {
+    try {
+      const dmId = await openDm(id);
+      await client.invalidateQueries({ queryKey: socialKeys.dms(userId) });
+      setChoosing(false);
+      navigate(`/channels/@me/${dmId}`);
+      onNavigate?.();
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  };
+  const close = async (id: string) => {
+    try {
+      await hideDm(id, userId);
+      await client.invalidateQueries({ queryKey: socialKeys.dms(userId) });
+      if (activeConversationId === id) navigate('/channels/@me');
+    } catch (e) {
+      setError(messageOf(e));
+    }
+  };
   return (
     <aside className="sidebar" aria-label="Mensagens diretas">
       <header className="sidebar-header">
@@ -23,86 +59,76 @@ export function DmSidebar({ activeConversationId, onNavigate, footer }: Props) {
           <span>Mensagens Diretas</span>
         </div>
       </header>
-
       <div className="channel-list">
         <div className="quick-actions">
-          <button type="button" className="quick-btn is-search" title="Busca rápida (Lote 5)">
-            <Search size={14} aria-hidden="true" />
-            <span>Encontrar conversa (Ctrl+K)</span>
-          </button>
           <Link
             to="/channels/@me"
-            className={friendsActive ? 'quick-btn is-active' : 'quick-btn'}
-            aria-current={friendsActive ? 'page' : undefined}
+            className={activeConversationId === null ? 'quick-btn is-active' : 'quick-btn'}
             onClick={onNavigate}
           >
-            <Users size={16} aria-hidden="true" />
+            <Users size={16} />
             <span>Amigos</span>
             {pending > 0 && (
-              <span className="count-badge" aria-label={`${pending} pedidos pendentes`}>
+              <span className="count-badge" aria-label={`${pending} pedidos recebidos`}>
                 {pending}
               </span>
             )}
           </Link>
         </div>
-
         <section aria-label="Mensagens diretas">
           <div className="section-head">
             <span>Mensagens Diretas</span>
             <button
-              type="button"
               className="section-add"
               aria-label="Nova mensagem direta"
-              title="Nova mensagem direta"
+              onClick={() => setChoosing((v) => !v)}
             >
-              <Plus size={14} aria-hidden="true" />
+              <Plus size={14} />
             </button>
           </div>
+          {error && <p role="alert">{error}</p>}
+          {choosing && (
+            <div>
+              <p className="sidebar-note">Escolha um amigo:</p>
+              {friends
+                .filter((f) => f.relation.status === 'accepted')
+                .map((f) => (
+                  <button key={f.user.id} className="ch-item" onClick={() => void open(f.user.id)}>
+                    {f.user.displayName}
+                  </button>
+                ))}
+            </div>
+          )}
           <ul className="item-list">
-            {directConversations.map((dm) => {
-              const user = getUser(dm.userId);
-              const active = dm.id === activeConversationId;
-              const classes = [
-                'ch-item',
-                'dm-item',
-                active ? 'is-active' : '',
-                !active && dm.unread ? 'is-unread' : '',
-              ]
-                .filter(Boolean)
-                .join(' ');
-              return (
-                <li key={dm.id}>
-                  <Link
-                    to={`/channels/@me/${dm.id}`}
-                    className={classes}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={onNavigate}
-                  >
-                    <Avatar
-                      user={user}
-                      size={32}
-                      status={user.status}
-                      ringVar={active ? '--bg-active' : '--bg-sidebar'}
-                    />
-                    <span className="dm-text">
-                      <span className="user-name">{user.displayName}</span>
-                      <span className="user-sub">
-                        {user.customStatus ?? STATUS_LABEL[user.status]}
-                      </span>
+            {conversations.map((dm) => (
+              <li key={dm.id} className="dm-row">
+                <Link
+                  to={`/channels/@me/${dm.id}`}
+                  className={
+                    dm.id === activeConversationId ? 'ch-item dm-item is-active' : 'ch-item dm-item'
+                  }
+                  onClick={onNavigate}
+                >
+                  <Avatar user={dm.user} size={32} status={presence[dm.user.id] ?? 'offline'} />
+                  <span className="dm-text">
+                    <span className="user-name">{dm.user.displayName}</span>
+                    <span className="user-sub">
+                      {dm.user.customStatus || '@' + dm.user.username}
                     </span>
-                    {!active && dm.unread ? (
-                      <span className="count-badge" aria-label={`${dm.unread} não lidas`}>
-                        {dm.unread}
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
+                  </span>
+                </Link>
+                <button
+                  className="icon-btn"
+                  aria-label={`Fechar conversa com ${dm.user.displayName}`}
+                  onClick={() => void close(dm.id)}
+                >
+                  <X size={14} />
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
       </div>
-
       {footer}
     </aside>
   );

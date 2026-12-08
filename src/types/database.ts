@@ -161,12 +161,48 @@ export type MessageRow = {
   updated_at: string;
 };
 
+export type FriendshipRow = {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: 'pending' | 'accepted' | 'blocked';
+  blocked_by: string | null;
+  pair_key: string;
+  created_at: string;
+  updated_at: string;
+};
+export type DmChannelRow = {
+  id: string;
+  is_group: boolean;
+  name: string | null;
+  owner_id: string | null;
+  pair_key: string | null;
+  last_message_at: string;
+  created_at: string;
+  updated_at: string;
+};
+export type DmParticipantRow = {
+  dm_channel_id: string;
+  user_id: string;
+  is_hidden: boolean;
+  joined_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
+      friendships: { Row: FriendshipRow; Insert: never; Update: never; Relationships: [] };
+      dm_channels: { Row: DmChannelRow; Insert: never; Update: never; Relationships: [] };
+      dm_participants: {
+        Row: DmParticipantRow;
+        Insert: never;
+        Update: { is_hidden: boolean };
+        Relationships: [];
+      };
       messages: {
         Row: MessageRow;
-        Insert: Pick<MessageRow, 'id' | 'channel_id' | 'author_id' | 'content'> &
+        Insert: Pick<MessageRow, 'id' | 'author_id' | 'content'> &
+          Partial<Pick<MessageRow, 'channel_id' | 'dm_channel_id'>> &
           Partial<Pick<MessageRow, 'reply_to_message_id'>>;
         Update: Partial<Pick<MessageRow, 'content' | 'deleted_at'>>;
         Relationships: [];
@@ -239,6 +275,13 @@ export type Database = {
         Args: { p_channel_id: string; p_user_id: string; p_required_bit: number };
         Returns: boolean;
       };
+      get_or_create_dm: { Args: { p_other_user_id: string }; Returns: string };
+      send_friend_request: { Args: { p_username: string }; Returns: FriendshipRow };
+      respond_friend_request: {
+        Args: { p_friendship_id: string; p_action: string };
+        Returns: FriendshipRow;
+      };
+      block_user: { Args: { p_target_user_id: string }; Returns: FriendshipRow };
       is_username_available: {
         Args: { p_username: string };
         Returns: boolean;

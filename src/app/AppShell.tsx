@@ -4,13 +4,14 @@ import { useAuth, useUserId } from '../features/auth/useAuth';
 import { useChannelPermissions } from '../features/channels/useChannelPermissions';
 import { ChannelSidebar } from '../features/channels/ChannelSidebar';
 import { DmSidebar } from '../features/dms/DmSidebar';
+import { useSocialData, useSocialPresence } from '../features/friends/useSocialData';
+import { splitFriends } from '../features/friends/socialModel';
 import { FriendsView } from '../features/friends/FriendsView';
 import { useTimedOut } from '../features/servers/useTimedOut';
 import { ChannelChat } from '../features/messages/ChannelChat';
 import { useServerPresence } from '../features/servers/useServerPresence';
-import { ChatArea } from '../features/messages/ChatArea';
 import { UserPanel } from '../features/profile/UserPanel';
-import { HomeWelcome, ServerCenterState } from '../features/servers/HomeWelcome';
+import { ServerCenterState } from '../features/servers/HomeWelcome';
 import { MemberList } from '../features/servers/MemberList';
 import { ServerRail } from '../features/servers/ServerRail';
 import { AddServerModal } from '../features/servers/ServerModals';
@@ -24,14 +25,7 @@ import {
 import type { SettingsSection } from '../features/settings/settingsSections';
 import { messageOf } from '../lib/errors';
 import { NARROW_QUERY, useMediaQuery } from '../lib/useMediaQuery';
-import {
-  CURRENT_USER_ID,
-  directConversations,
-  friends,
-  getUser,
-  previewRoleOf,
-  previewRoles,
-} from '../mocks/data';
+import { CURRENT_USER_ID } from '../mocks/data';
 import './AppShell.css';
 
 const SettingsOverlay = lazy(() => import('../features/settings/SettingsOverlay'));
@@ -56,6 +50,14 @@ export default function AppShell() {
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
 
+  const social = useSocialData();
+  const friends = social.friends.data ?? [];
+  const conversations = social.dms.data ?? [];
+  const presence = useSocialPresence([
+    ...friends.map((f) => f.user.id),
+    ...conversations.map((d) => d.user.id),
+  ]);
+  const tabs = splitFriends(friends, userId ?? '', presence);
   const servers = useMyServers();
   const server = serverId ? servers.data?.find((s) => s.id === serverId) : undefined;
   const structure = useServerStructure(server?.id);
@@ -110,12 +112,8 @@ export default function AppShell() {
     if (channelId) return <Navigate to={`/channels/${server.id}`} replace />;
   }
 
-  const conversation = dmId ? directConversations.find((d) => d.id === dmId) : undefined;
-  if (dmId && !conversation) return <Navigate to="/channels/@me" replace />;
-
-  const homeUnread =
-    directConversations.reduce((n, d) => n + (d.unread ?? 0), 0) +
-    friends.filter((f) => f.state === 'incoming').length;
+  const conversation = dmId ? conversations.find((d) => d.id === dmId) : undefined;
+  const homeUnread = tabs.badge;
   const onNavigate = isNarrow ? closeDrawers : undefined;
   const openNav = isNarrow ? () => setNavOpen(true) : undefined;
   const userPanel = <UserPanel onOpenSettings={(section) => setSettings(section)} />;
@@ -178,30 +176,56 @@ export default function AppShell() {
       <ServerCenterState title={server?.name ?? 'Servidor'} message={message} onOpenNav={openNav} />
     );
   } else if (conversation) {
-    const user = getUser(conversation.userId);
+    const blocked = friends.some(
+      (f) => f.user.id === conversation.user.id && f.relation.status === 'blocked',
+    );
     center = (
-      <ChatArea
-        key={conversation.id}
-        conversationKey={`dm/${conversation.id}`}
+      <ChannelChat
+        key={`dm/${userId}/${conversation.id}`}
         kind="dm"
-        roleOf={previewRoleOf}
-        roles={previewRoles}
-        viewerRoleIds={['r-owner']}
-        title={user.displayName}
-        topic={user.customStatus}
+        channelId={conversation.id}
+        title={conversation.user.displayName}
+        users={[conversation.user]}
+        canSend={!blocked && social.friends.isSuccess}
+        canManage={false}
+        blockReason={
+          blocked
+            ? 'Voc\u00ea n\u00e3o pode enviar mensagens para este usu\u00e1rio'
+            : !social.friends.isSuccess
+              ? 'Verificando permiss\u00f5es...'
+              : undefined
+        }
         onOpenNav={openNav}
       />
     );
-  } else if (servers.isSuccess && servers.data.length === 0) {
+  } else if (dmId && social.dms.isPending) {
     center = (
-      <HomeWelcome
+      <ServerCenterState
+        title="Mensagens diretas"
+        message="Carregando conversa..."
         onOpenNav={openNav}
-        onCreate={() => setAddServer('create')}
-        onJoin={() => setAddServer('join')}
       />
     );
+  } else if (dmId && social.dms.isError) {
+    center = (
+      <ServerCenterState
+        title="Mensagens diretas"
+        message={messageOf(social.dms.error)}
+        onOpenNav={openNav}
+      />
+    );
+  } else if (dmId) {
+    return <Navigate to="/channels/@me" replace />;
   } else {
-    center = <FriendsView onOpenNav={openNav} />;
+    center = (
+      <FriendsView
+        onOpenNav={openNav}
+        entries={friends}
+        presence={presence}
+        loading={social.friends.isPending}
+        error={social.friends.isError ? messageOf(social.friends.error) : null}
+      />
+    );
   }
 
   let sidebar;
@@ -232,6 +256,10 @@ export default function AppShell() {
     sidebar = (
       <DmSidebar
         activeConversationId={conversation?.id ?? null}
+        conversations={conversations}
+        friends={friends}
+        presence={presence}
+        pending={tabs.badge}
         onNavigate={onNavigate}
         footer={userPanel}
       />

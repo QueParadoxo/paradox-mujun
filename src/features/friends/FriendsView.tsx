@@ -1,276 +1,255 @@
-import { Check, EllipsisVertical, Menu, MessageCircle, Search, Users, X } from 'lucide-react';
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
+import { Menu, MessageCircle, Users } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Avatar } from '../../components/Avatar';
-import {
-  STATUS_LABEL,
-  directConversations,
-  friends as initialFriends,
-  getUser,
-} from '../../mocks/data';
-import type { Friend } from '../../types/domain';
-import '../messages/ChatArea.css';
+import { messageOf } from '../../lib/errors';
+import { useUserId } from '../auth/useAuth';
+import { blockUser, friendAction, openDm, sendFriendRequest } from './socialApi';
+import { socialKeys } from './useSocialData';
+import { splitFriends, type FriendEntry } from './socialModel';
+import type { PresenceStatus, User } from '../../types/domain';
+import { ProfileCard } from '../profile/ProfileCard';
 import './FriendsView.css';
 
 type Tab = 'online' | 'all' | 'pending' | 'blocked' | 'add';
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'online', label: 'Online' },
-  { id: 'all', label: 'Todos' },
-  { id: 'pending', label: 'Pendentes' },
-  { id: 'blocked', label: 'Bloqueados' },
-  { id: 'add', label: 'Adicionar amigo' },
-];
-
-interface Props {
+const labels: Record<PresenceStatus, string> = {
+  online: 'Online',
+  idle: 'Ausente',
+  dnd: 'Não perturbe',
+  offline: 'Offline',
+};
+export function FriendsView({
+  onOpenNav,
+  entries,
+  presence,
+  loading,
+  error,
+}: {
   onOpenNav?: () => void;
-}
-
-/** Início (#/channels/@me): lista de amigos fictícia. */
-export function FriendsView({ onOpenNav }: Props) {
+  entries: FriendEntry[];
+  presence: Record<string, PresenceStatus>;
+  loading: boolean;
+  error: string | null;
+}) {
   const [tab, setTab] = useState<Tab>('online');
-  const [list, setList] = useState<Friend[]>(initialFriends);
-  const [query, setQuery] = useState('');
-  const [addValue, setAddValue] = useState('');
-  const [addSent, setAddSent] = useState<string | null>(null);
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const panelId = useId();
+  const [username, setUsername] = useState('');
+  const [notice, setNotice] = useState('');
+  const [selected, setSelected] = useState<User | null>(null);
+  const userId = useUserId()!;
+  const client = useQueryClient();
   const navigate = useNavigate();
-
-  const pendingCount = list.filter((f) => f.state === 'incoming').length;
-
-  const visible = list.filter((f) => {
-    const user = getUser(f.userId);
-    const matches =
-      !query ||
-      user.displayName.toLowerCase().includes(query.toLowerCase()) ||
-      user.username.toLowerCase().includes(query.toLowerCase());
-    if (!matches) return false;
-    if (tab === 'online') return f.state === 'friend' && user.status !== 'offline';
-    if (tab === 'all') return f.state === 'friend';
-    if (tab === 'pending') return f.state === 'incoming' || f.state === 'outgoing';
-    if (tab === 'blocked') return f.state === 'blocked';
-    return false;
-  });
-
-  const updateFriend = (userId: string, state: Friend['state'] | null) =>
-    setList((l) =>
-      state === null
-        ? l.filter((f) => f.userId !== userId)
-        : l.map((f) => (f.userId === userId ? { ...f, state } : f)),
-    );
-
-  const onTabsKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  const groups = splitFriends(entries, userId, presence);
+  const tabs: { id: Tab; label: string; count?: number }[] = [
+    { id: 'online', label: 'Online', count: groups.online.length },
+    { id: 'all', label: 'Todos', count: groups.all.length },
+    { id: 'pending', label: 'Pendentes', count: groups.incoming.length + groups.outgoing.length },
+    { id: 'blocked', label: 'Bloqueados', count: groups.blocked.length },
+    { id: 'add', label: 'Adicionar amigo' },
+  ];
+  const refresh = async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: socialKeys.friends(userId) }),
+      client.invalidateQueries({ queryKey: socialKeys.dms(userId) }),
+    ]);
+  };
+  const act = async (fn: () => Promise<unknown>) => {
+    setNotice('');
+    try {
+      await fn();
+      await refresh();
+    } catch (e) {
+      setNotice(messageOf(e));
+    }
+  };
+  const startDm = async (id: string) => {
+    await act(async () => {
+      const dmId = await openDm(id);
+      await refresh();
+      navigate(`/channels/@me/${dmId}`);
+    });
+  };
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    const index = TABS.findIndex((t) => t.id === tab);
-    let next = index;
-    if (e.key === 'ArrowRight') next = (index + 1) % TABS.length;
-    if (e.key === 'ArrowLeft') next = (index - 1 + TABS.length) % TABS.length;
-    if (e.key === 'Home') next = 0;
-    if (e.key === 'End') next = TABS.length - 1;
-    const nextTab = TABS[next];
-    if (!nextTab) return;
-    setTab(nextTab.id);
-    tabsRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+    void act(async () => {
+      await sendFriendRequest(username);
+      setNotice('Pedido de amizade enviado.');
+      setUsername('');
+    });
   };
-
-  const onAdd = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const value = addValue.trim().replace(/^@/, '');
-    if (!value) return;
-    setAddSent(value);
-    setAddValue('');
-  };
-
-  const sectionLabel: Record<Exclude<Tab, 'add'>, string> = {
-    online: 'Online',
-    all: 'Todos os amigos',
-    pending: 'Pendentes',
-    blocked: 'Bloqueados',
-  };
-
+  const visible =
+    tab === 'online'
+      ? groups.online
+      : tab === 'all'
+        ? groups.all
+        : tab === 'pending'
+          ? [...groups.incoming, ...groups.outgoing]
+          : tab === 'blocked'
+            ? groups.blocked
+            : [];
   return (
     <section className="chat friends" aria-label="Amigos">
       <header className="chat-header friends-header">
         <div className="chat-title">
           {onOpenNav && (
             <button
-              type="button"
               className="icon-btn chat-nav-btn"
-              aria-label="Abrir servidores e conversas"
               onClick={onOpenNav}
+              aria-label="Abrir servidores e conversas"
             >
-              <Menu size={18} aria-hidden="true" />
+              <Menu size={18} />
             </button>
           )}
-          <Users size={18} className="chat-title-icon" aria-hidden="true" />
+          <Users size={18} />
           <h1 className="chat-title-text">Amigos</h1>
         </div>
-        <div
-          className="friends-tabs"
-          role="tablist"
-          aria-label="Filtro de amigos"
-          ref={tabsRef}
-          onKeyDown={onTabsKeyDown}
-        >
-          {TABS.map((t) => (
+        <div className="friends-tabs" role="tablist" aria-label="Filtro de amigos">
+          {tabs.map((t) => (
             <button
               key={t.id}
-              type="button"
               role="tab"
-              id={`${panelId}-${t.id}`}
               aria-selected={tab === t.id}
-              aria-controls={panelId}
-              tabIndex={tab === t.id ? 0 : -1}
               className={t.id === 'add' ? 'friends-tab is-add' : 'friends-tab'}
               onClick={() => setTab(t.id)}
             >
               {t.label}
-              {t.id === 'pending' && pendingCount > 0 && (
-                <span className="count-badge" aria-label={`${pendingCount} recebidos`}>
-                  {pendingCount}
-                </span>
-              )}
+              {t.count !== undefined && ` (${t.count})`}
             </button>
           ))}
         </div>
       </header>
-
-      <div
-        className="friends-body"
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={`${panelId}-${tab}`}
-      >
+      <div className="friends-body">
+        {error && <p role="alert">{error}</p>}
+        {notice && <p role="status">{notice}</p>}
+        {loading && <p>Carregando amigos…</p>}
         {tab === 'add' ? (
           <div className="friends-add">
             <h2>Adicionar amigo</h2>
-            <p className="muted">Você pode adicionar amigos pelo @usuário do Paradox Mujun.</p>
-            <form className="friends-add-form" onSubmit={onAdd}>
-              <label className="sr-only" htmlFor="add-friend">
-                @usuário
-              </label>
+            <p>Você pode adicionar amigos pelo @usuário.</p>
+            <form className="friends-add-form" onSubmit={submit}>
               <input
-                id="add-friend"
                 className="input"
+                aria-label="Usuário"
                 placeholder="Digite um @usuário"
-                autoComplete="off"
                 maxLength={33}
-                value={addValue}
-                onChange={(e) => {
-                  setAddValue(e.target.value);
-                  setAddSent(null);
-                }}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
               />
-              <button type="submit" className="btn btn-primary" disabled={!addValue.trim()}>
+              <button className="btn btn-primary" disabled={!username.trim()}>
                 Enviar pedido de amizade
               </button>
             </form>
-            {addSent && (
-              <p className="text-ok" role="status">
-                Prévia visual: o pedido para @{addSent} será enviado de verdade no Lote 2.
-              </p>
-            )}
           </div>
         ) : (
           <>
-            <div className="friends-search">
-              <label className="sr-only" htmlFor="friends-search">
-                Buscar amigos
-              </label>
-              <input
-                id="friends-search"
-                className="input"
-                placeholder="Buscar"
-                autoComplete="off"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <Search size={16} className="friends-search-icon" aria-hidden="true" />
-            </div>
             <h2 className="section-head friends-count">
-              {sectionLabel[tab]} — {visible.length}
+              {tabs.find((t) => t.id === tab)?.label} — {visible.length}
             </h2>
-            {visible.length === 0 ? (
+            {!visible.length && !loading && (
               <p className="friends-empty muted">Ninguém por aqui ainda.</p>
-            ) : (
-              <ul className="friends-list">
-                {visible.map((f) => {
-                  const user = getUser(f.userId);
-                  const dm = directConversations.find((d) => d.userId === user.id);
-                  return (
-                    <li key={f.userId} className="friend-row">
-                      <Avatar user={user} size={36} status={user.status} ringVar="--bg-base" />
-                      <span className="friend-text">
-                        <span className="friend-name">
-                          {user.displayName} <span className="muted">@{user.username}</span>
-                        </span>
-                        <span className="member-sub">
-                          {f.state === 'incoming'
-                            ? 'Pedido de amizade recebido'
-                            : f.state === 'outgoing'
-                              ? 'Pedido de amizade enviado'
-                              : (user.customStatus ?? STATUS_LABEL[user.status])}
-                        </span>
+            )}
+            <ul className="friends-list">
+              {visible.map((f) => {
+                const status = presence[f.user.id] ?? 'offline';
+                const state =
+                  f.relation.status === 'pending'
+                    ? f.relation.addressee_id === userId
+                      ? 'Pedido recebido'
+                      : 'Pedido enviado'
+                    : f.user.customStatus || labels[status];
+                return (
+                  <li key={f.relation.id} className="friend-row">
+                    <button
+                      className="icon-btn"
+                      onClick={() => setSelected(f.user)}
+                      aria-label={`Abrir perfil de ${f.user.displayName}`}
+                    >
+                      <Avatar user={f.user} size={36} status={status} />
+                    </button>
+                    <span className="friend-text">
+                      <span className="friend-name">
+                        {f.user.displayName} <span className="muted">@{f.user.username}</span>
                       </span>
-                      <span className="friend-actions">
-                        {f.state === 'friend' && (
+                      <span className="member-sub">{state}</span>
+                    </span>
+                    <span className="friend-actions">
+                      {f.relation.status === 'accepted' && (
+                        <>
+                          <button
+                            className="round-btn"
+                            title="Mensagem"
+                            aria-label={`Mensagem para ${f.user.displayName}`}
+                            onClick={() => void startDm(f.user.id)}
+                          >
+                            <MessageCircle size={16} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (window.confirm(`Remover ${f.user.displayName} dos amigos?`))
+                                void act(() => friendAction(f.relation.id, 'remove'));
+                            }}
+                          >
+                            Remover
+                          </button>
+                        </>
+                      )}
+                      {f.relation.status === 'pending' &&
+                        (f.relation.addressee_id === userId ? (
                           <>
                             <button
-                              type="button"
-                              className="round-btn"
-                              aria-label={`Mensagem para ${user.displayName}`}
-                              title="Mensagem"
-                              onClick={() => dm && navigate(`/channels/@me/${dm.id}`)}
+                              onClick={() => void act(() => friendAction(f.relation.id, 'accept'))}
                             >
-                              <MessageCircle size={16} aria-hidden="true" />
+                              Aceitar
                             </button>
                             <button
-                              type="button"
-                              className="round-btn"
-                              aria-label={`Mais opções para ${user.displayName}`}
-                              title="Mais"
+                              onClick={() => void act(() => friendAction(f.relation.id, 'decline'))}
                             >
-                              <EllipsisVertical size={16} aria-hidden="true" />
+                              Recusar
                             </button>
                           </>
-                        )}
-                        {f.state === 'incoming' && (
+                        ) : (
                           <button
-                            type="button"
-                            className="round-btn is-ok"
-                            aria-label={`Aceitar pedido de ${user.displayName}`}
-                            title="Aceitar"
-                            onClick={() => updateFriend(user.id, 'friend')}
+                            onClick={() => void act(() => friendAction(f.relation.id, 'cancel'))}
                           >
-                            <Check size={16} aria-hidden="true" />
+                            Cancelar
                           </button>
-                        )}
-                        {(f.state === 'incoming' || f.state === 'outgoing') && (
-                          <button
-                            type="button"
-                            className="round-btn is-danger"
-                            aria-label={
-                              f.state === 'incoming'
-                                ? `Recusar pedido de ${user.displayName}`
-                                : `Cancelar pedido para ${user.displayName}`
-                            }
-                            title={f.state === 'incoming' ? 'Recusar' : 'Cancelar'}
-                            onClick={() => updateFriend(user.id, null)}
-                          >
-                            <X size={16} aria-hidden="true" />
-                          </button>
-                        )}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                        ))}
+                      {f.relation.status !== 'blocked' && (
+                        <button
+                          onClick={() => {
+                            if (window.confirm(`Bloquear ${f.user.displayName}?`))
+                              void act(() => blockUser(f.user.id));
+                          }}
+                        >
+                          Bloquear
+                        </button>
+                      )}
+                      {f.relation.status === 'blocked' && f.relation.blocked_by === userId && (
+                        <button
+                          onClick={() => void act(() => friendAction(f.relation.id, 'unblock'))}
+                        >
+                          Desbloquear
+                        </button>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </>
         )}
       </div>
+      {selected && (
+        <ProfileCard
+          user={selected}
+          status={presence[selected.id] ?? 'offline'}
+          onClose={() => setSelected(null)}
+          onMessage={() => {
+            setSelected(null);
+            void startDm(selected.id);
+          }}
+        />
+      )}
     </section>
   );
 }

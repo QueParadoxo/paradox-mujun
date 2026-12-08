@@ -312,3 +312,11 @@
   font-weight: inherit;
   color: inherit;
 }
+.dm-row {
+  display: flex;
+  align-items: center;
+}
+.dm-row .dm-item {
+  flex: 1;
+  min-width: 0;
+}

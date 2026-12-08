@@ -11,6 +11,7 @@ import './ChatArea.css';
 
 type Props = {
   channelId: string;
+  kind?: 'channel' | 'dm';
   title: string;
   topic?: string;
   roleOf?: (id: string) => Role | undefined;
@@ -18,14 +19,14 @@ type Props = {
   viewerRoleIds?: string[];
   users?: User[];
   onOpenNav?: () => void;
-  members: { open: boolean; onToggle: () => void; controls: string };
+  members?: { open: boolean; onToggle: () => void; controls: string };
   canSend: boolean;
   canManage: boolean;
   blockReason?: string;
 };
 export function ChannelChat(props: Props) {
   const userId = useUserId() ?? '';
-  const chat = useChannelMessages(props.channelId, userId);
+  const chat = useChannelMessages(props.channelId, userId, props.kind);
   const lookup = useUserLookup(props.users);
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<ChatMessage | null>(null);
@@ -103,7 +104,10 @@ export function ChannelChat(props: Props) {
     if (editing) inputRef.current?.focus();
   }, [editing]);
   return (
-    <section className="chat" aria-label={`#${props.title}`}>
+    <section
+      className="chat"
+      aria-label={props.kind === 'dm' ? `Conversa com ${props.title}` : `#${props.title}`}
+    >
       <header className="chat-header">
         <div className="chat-title">
           {props.onOpenNav && (
@@ -119,15 +123,17 @@ export function ChannelChat(props: Props) {
           <h1 className="chat-title-text">{props.title}</h1>
           {props.topic && <span className="chat-topic">{props.topic}</span>}
         </div>
-        <button
-          className="icon-btn"
-          aria-label={props.members.open ? 'Ocultar membros' : 'Mostrar membros'}
-          aria-expanded={props.members.open}
-          aria-controls={props.members.controls}
-          onClick={props.members.onToggle}
-        >
-          <Users size={16} />
-        </button>
+        {props.members && (
+          <button
+            className="icon-btn"
+            aria-label={props.members.open ? 'Ocultar membros' : 'Mostrar membros'}
+            aria-expanded={props.members.open}
+            aria-controls={props.members.controls}
+            onClick={props.members.onToggle}
+          >
+            <Users size={16} />
+          </button>
+        )}
       </header>
       <div
         className="chat-feed"
@@ -145,7 +151,7 @@ export function ChannelChat(props: Props) {
         )}
         {!chat.hasMore && (
           <div className="chat-welcome">
-            <h2>Boas-vindas a #{props.title}!</h2>
+            <h2>{props.kind === 'dm' ? props.title : `Boas-vindas a #${props.title}!`}</h2>
             <p>Este é o começo do canal #{props.title}.</p>
           </div>
         )}
