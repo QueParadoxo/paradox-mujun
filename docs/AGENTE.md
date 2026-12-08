@@ -53,6 +53,7 @@ Abra o navegador ou tire prints apenas quando solicitado. Para acompanhar um dep
 | 1B-1 | `f19725d`, `b7b50e0` | Servidores, canais, categorias, convites e membros reais. Exclusão do ícone antes do servidor. |
 | 1B-1.1 | `1b1a3f9` | Cores de conteúdo independentes do accent no chat, na lista de membros e na prévia de Aparência. |
 | 1B-2 | `4ae456a` | Mensagens reais nos canais, paginação, edição, exclusão, respostas, digitação e presença em tempo real. |
+| 2 | `8b17981` | Amigos e mensagens diretas reais, presença e atualizações em tempo real. |
 
 ## Fila
 Aguarde o pedido de cada lote. Ordem prevista:
