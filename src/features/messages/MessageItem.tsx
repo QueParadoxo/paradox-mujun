@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
-import { CURRENT_USER_ID, getUser } from '../../mocks/data';
+import { CURRENT_USER_ID } from '../../mocks/data';
+import { useUserLookup } from '../profile/useCurrentUser';
 import type { Message, Reaction, Role } from '../../types/domain';
 import { MessageContent } from './MessageContent';
 import { formatTime, formatFullDate } from './format';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function MessageItem({ message, grouped, role }: Props) {
+  const getUser = useUserLookup();
   const author = getUser(message.authorId);
   const mentionsMe = message.content.some(
     (s) => s.type === 'mention' && s.userId === CURRENT_USER_ID,

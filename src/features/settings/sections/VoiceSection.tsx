@@ -1,5 +1,5 @@
 /** Voz e áudio — layout desabilitado; a integração LiveKit entra no Lote 6. */
-export function VoiceSection() {
+export default function VoiceSection() {
   return (
     <section aria-labelledby="settings-voz">
       <div className="settings-title-row">

@@ -3,8 +3,7 @@ import { UserSettingsContext, type UserSettingsContextValue } from './userSettin
 
 /**
  * Lê e altera tema, cor de destaque e "silenciar sons".
- * Hoje grava só no localStorage; no Lote 1 o mesmo hook passa a sincronizar
- * com `public.user_settings` (ver TODO em userSettingsContext.ts).
+ * Aplica na hora e grava em `public.user_settings` (upsert) da conta logada.
  */
 export function useThemeSettings(): UserSettingsContextValue {
   const ctx = useContext(UserSettingsContext);

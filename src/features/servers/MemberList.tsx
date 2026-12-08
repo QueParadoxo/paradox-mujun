@@ -1,5 +1,6 @@
 import { Avatar } from '../../components/Avatar';
-import { STATUS_LABEL, getUser } from '../../mocks/data';
+import { STATUS_LABEL } from '../../mocks/data';
+import { useUserLookup } from '../profile/useCurrentUser';
 import type { Role, Server, User } from '../../types/domain';
 import './MemberList.css';
 
@@ -16,6 +17,7 @@ interface Group {
 
 /** Online agrupados por cargo (do mais alto ao mais baixo) + grupo Offline. */
 export function MemberList({ server, id }: Props) {
+  const getUser = useUserLookup();
   const roleById = new Map(server.roles.map((r) => [r.id, r]));
   const entries = server.members.map((m) => ({
     user: getUser(m.userId),

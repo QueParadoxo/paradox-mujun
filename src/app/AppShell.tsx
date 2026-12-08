@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate, useParams } from 'react-router';
+import { useAuth } from '../features/auth/useAuth';
 import { ChannelSidebar } from '../features/channels/ChannelSidebar';
 import { DmSidebar } from '../features/dms/DmSidebar';
 import { FriendsView } from '../features/friends/FriendsView';
@@ -7,7 +8,7 @@ import { ChatArea } from '../features/messages/ChatArea';
 import { UserPanel } from '../features/profile/UserPanel';
 import { MemberList } from '../features/servers/MemberList';
 import { ServerRail } from '../features/servers/ServerRail';
-import { SettingsOverlay, type SettingsSection } from '../features/settings/SettingsOverlay';
+import type { SettingsSection } from '../features/settings/settingsSections';
 import { NARROW_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 import {
   directConversations,
@@ -18,6 +19,8 @@ import {
 } from '../mocks/data';
 import './AppShell.css';
 
+const SettingsOverlay = lazy(() => import('../features/settings/SettingsOverlay'));
+
 const MEMBERS_PANEL_ID = 'members-panel';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled])';
 
@@ -25,9 +28,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled])';
  * Casca de 4 colunas: servidores | canais/DMs | chat | membros.
  * Abaixo de 1024px, as colunas 1+2 e a 4 viram gavetas.
  */
-export function AppShell() {
+export default function AppShell() {
   const { serverId, channelId, dmId } = useParams();
-  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const isNarrow = useMediaQuery(NARROW_QUERY);
   const [navOpen, setNavOpen] = useState(false);
   const [membersDesktop, setMembersDesktop] = useState(true);
@@ -173,25 +176,18 @@ export function AppShell() {
       {drawerOpen && <div className="drawer-backdrop" aria-hidden="true" onClick={closeDrawers} />}
 
       {settings && (
-        <SettingsOverlay
-          initialSection={settings}
-          onClose={() => setSettings(null)}
-          onLogout={() => {
-            setSettings(null);
-            navigate('/login');
-          }}
-        />
+        <Suspense fallback={<div className="settings-loading" aria-busy="true" />}>
+          <SettingsOverlay
+            initialSection={settings}
+            onClose={() => setSettings(null)}
+            onLogout={() => {
+              setSettings(null);
+              // Sem sessão, a guarda de rota leva para #/login.
+              void signOut();
+            }}
+          />
+        </Suspense>
       )}
     </div>
-  );
-}
-
-/** `#/channels/:serverId` → primeiro canal de texto. */
-export function ServerRedirect() {
-  const { serverId } = useParams();
-  const server = getServer(serverId);
-  const first = server ? firstTextChannelId(server) : undefined;
-  return (
-    <Navigate to={server && first ? `/channels/${server.id}/${first}` : '/channels/@me'} replace />
   );
 }

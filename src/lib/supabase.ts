@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '../types/database';
 
 /**
  * Instância única do cliente Supabase (fluxo PKCE, compatível com HashRouter).
@@ -31,9 +32,11 @@ function validateConfig(): string | null {
 
 export const supabaseConfigError: string | null = validateConfig();
 
-export const supabase: SupabaseClient | null = supabaseConfigError
+export type AppSupabaseClient = SupabaseClient<Database>;
+
+export const supabase: AppSupabaseClient | null = supabaseConfigError
   ? null
-  : createClient(url, anonKey, {
+  : createClient<Database>(url, anonKey, {
       auth: {
         flowType: 'pkce',
         detectSessionInUrl: true,
@@ -44,6 +47,12 @@ export const supabase: SupabaseClient | null = supabaseConfigError
 
 if (supabaseConfigError) {
   console.error('[ParadoxMujun] Configuração do Supabase inválida:', supabaseConfigError);
+}
+
+/** Cliente garantido (as telas só montam quando a configuração é válida). */
+export function getSupabase(): AppSupabaseClient {
+  if (!supabase) throw new Error(supabaseConfigError ?? 'Supabase não configurado.');
+  return supabase;
 }
 
 /** Host do projeto (sem a chave), seguro para exibir na tela. */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { getUser } from '../../mocks/data';
 import type { MessageSegment } from '../../types/domain';
+import { useUserLookup } from '../profile/useCurrentUser';
 
 /**
  * Renderiza segmentos já estruturados, sem HTML cru (nada de innerHTML).
@@ -49,10 +49,15 @@ function InlineSegment({ segment }: { segment: InlineMessageSegment }) {
     case 'code':
       return <code className="inline-code">{segment.text}</code>;
     case 'mention':
-      return <span className="mention">@{getUser(segment.userId).displayName}</span>;
+      return <Mention userId={segment.userId} />;
     case 'spoiler':
       return <Spoiler text={segment.text} />;
   }
+}
+
+function Mention({ userId }: { userId: string }) {
+  const getUser = useUserLookup();
+  return <span className="mention">@{getUser(userId).displayName}</span>;
 }
 
 function Spoiler({ text }: { text: string }) {

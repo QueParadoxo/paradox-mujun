@@ -1,14 +1,15 @@
 import { ChevronLeft, LogOut, X } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { PHONE_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
-import { AccountSection } from './sections/AccountSection';
-import { AppearanceSection } from './sections/AppearanceSection';
-import { NotificationsSection } from './sections/NotificationsSection';
-import { ProfileSection } from './sections/ProfileSection';
-import { VoiceSection } from './sections/VoiceSection';
+import type { SettingsSection } from './settingsSections';
 import './SettingsOverlay.css';
 
-export type SettingsSection = 'conta' | 'perfil' | 'aparencia' | 'notificacoes' | 'voz';
+// Cada seção vira um pedaço separado do bundle.
+const AccountSection = lazy(() => import('./sections/AccountSection'));
+const ProfileSection = lazy(() => import('./sections/ProfileSection'));
+const AppearanceSection = lazy(() => import('./sections/AppearanceSection'));
+const NotificationsSection = lazy(() => import('./sections/NotificationsSection'));
+const VoiceSection = lazy(() => import('./sections/VoiceSection'));
 
 const NAV: { category: string; items: { id: SettingsSection; label: string; badge?: string }[] }[] =
   [
@@ -39,7 +40,7 @@ interface Props {
 }
 
 /** Configurações em tela inteira por cima do app; fecha no X ou com Esc. */
-export function SettingsOverlay({ initialSection, onClose, onLogout }: Props) {
+export default function SettingsOverlay({ initialSection, onClose, onLogout }: Props) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [section, setSection] = useState<SettingsSection>(initialSection);
   const [mobileView, setMobileView] = useState<'menu' | 'content'>(() =>
@@ -71,12 +72,20 @@ export function SettingsOverlay({ initialSection, onClose, onLogout }: Props) {
     );
   };
 
+  // Esc fecha mesmo quando o foco saiu do diálogo (ex.: botão que ficou desabilitado).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) onCloseRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      onClose();
-      return;
-    }
     if (e.key !== 'Tab' || !rootRef.current) return;
     // Mantém o foco dentro do diálogo.
     const nodes = Array.from(rootRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
@@ -169,13 +178,15 @@ export function SettingsOverlay({ initialSection, onClose, onLogout }: Props) {
             <ChevronLeft size={16} aria-hidden="true" />
             Voltar
           </button>
-          {section === 'conta' && (
-            <AccountSection onEditProfile={() => select('perfil')} onLogout={onLogout} />
-          )}
-          {section === 'perfil' && <ProfileSection />}
-          {section === 'aparencia' && <AppearanceSection />}
-          {section === 'notificacoes' && <NotificationsSection />}
-          {section === 'voz' && <VoiceSection />}
+          <Suspense fallback={<p className="muted">Carregando…</p>}>
+            {section === 'conta' && (
+              <AccountSection onEditProfile={() => select('perfil')} onLogout={onLogout} />
+            )}
+            {section === 'perfil' && <ProfileSection />}
+            {section === 'aparencia' && <AppearanceSection />}
+            {section === 'notificacoes' && <NotificationsSection />}
+            {section === 'voz' && <VoiceSection />}
+          </Suspense>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@ import type { PresenceStatus, User } from '../types/domain';
 import { STATUS_LABEL } from '../mocks/data';
 
 interface Props {
-  user: Pick<User, 'initials' | 'avatarStyle' | 'displayName'>;
+  user: Pick<User, 'initials' | 'avatarStyle' | 'displayName' | 'avatarUrl'>;
   size?: number;
   status?: PresenceStatus;
   /** Token CSS da cor do anel da bolinha (deve ser o fundo onde o avatar está). */
@@ -30,7 +30,11 @@ export function Avatar({ user, size = 36, status, ringVar, className, decorative
         decorative ? undefined : `${user.displayName}${status ? `, ${STATUS_LABEL[status]}` : ''}`
       }
     >
-      {user.initials}
+      {user.avatarUrl ? (
+        <img className="avatar-img" src={user.avatarUrl} alt="" loading="lazy" draggable={false} />
+      ) : (
+        user.initials
+      )}
       {status && <span className={`status-dot status-${status}`} style={dotStyle} />}
     </span>
   );

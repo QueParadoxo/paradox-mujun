@@ -212,6 +212,13 @@ a {
   flex-shrink: 0;
   user-select: none;
 }
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
 .avatar.is-neutral {
   background: var(--bg-active);
   border: 1px solid var(--border-strong);
@@ -253,7 +260,7 @@ a {
   margin-bottom: 6px;
 }
 .input,
-.field input:not([type='color']):not([type='range']),
+.field :where(input:not([type='color']):not([type='range']):not([type='file'])),
 .field textarea,
 .field select {
   width: 100%;
@@ -279,6 +286,32 @@ a {
 .field input:disabled,
 .field select:disabled {
   opacity: 0.6;
+}
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.field-msg {
+  font-size: 11.5px;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+.field-msg.is-error {
+  color: var(--danger);
+}
+.field-msg.is-ok {
+  color: var(--success);
+}
+.field-msg.is-muted {
+  color: var(--text-muted);
+}
+.form-error {
+  font-size: 12.5px;
+  color: var(--danger);
+}
+.form-ok {
+  font-size: 12.5px;
+  color: var(--success);
 }
 input[type='color'] {
   width: 44px;
@@ -347,6 +380,17 @@ input[type='range'] {
   align-items: center;
   justify-content: center;
   padding: 24px;
+}
+.boot-splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.boot-splash .logo-mark {
+  width: 48px;
+  height: 48px;
 }
 .screen-card {
   width: min(520px, 100%);

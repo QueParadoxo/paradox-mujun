@@ -11,25 +11,11 @@ export interface UserSettingsValues {
   soundsMuted: boolean;
 }
 
-/**
- * Contrato para a sincronização com o banco.
- *
- * TODO(Lote 1): implementar com o Supabase e passar para o <UserSettingsProvider>:
- * - `load`: `select theme_mode, accent_color, sounds_muted from user_settings`
- *   do usuário logado, logo após o login (aplica e atualiza `mujun:last-theme`);
- * - `save`: `upsert({ user_id, theme_mode, accent_color, sounds_muted },
- *   { onConflict: 'user_id' })` a cada alteração (sem botão de salvar);
- * - salvar também em `mujun:{userId}:theme` pelo wrapper de localStorage.
- * Neste lote (0B) nada vai ao banco: o tema fica só em `mujun:last-theme`.
- */
-export interface UserSettingsSync {
-  load(): Promise<UserSettingsValues | null>;
-  save(values: UserSettingsValues): Promise<void>;
-}
-
 export interface UserSettingsContextValue extends UserSettingsValues {
   /** Tokens calculados para o modo e a cor atuais (com dados de contraste). */
   resolvedAccent: ResolvedAccent;
+  /** Último erro ao gravar no banco (já em português), ou `null`. */
+  saveError: string | null;
   setThemeMode(mode: ThemeMode): void;
   /** Recebe `#RRGGBB`; valores inválidos são ignorados. */
   setAccentColor(hex: string): void;

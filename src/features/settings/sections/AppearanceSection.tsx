@@ -14,9 +14,9 @@ const MODES: { id: ThemeMode; label: string; sub: string }[] = [
 
 const MODE_NAME: Record<ThemeMode, string> = { dark: 'Escuro', light: 'Claro', oled: 'OLED' };
 
-/** Aparência — FUNCIONA: modo, destaque, Padrão e prévia ao vivo (localStorage). */
-export function AppearanceSection() {
-  const { themeMode, resolvedAccent, setThemeMode, setAccentColor, resetAccentColor } =
+/** Aparência: modo, destaque, Padrão e prévia ao vivo (grava em user_settings). */
+export default function AppearanceSection() {
+  const { themeMode, resolvedAccent, saveError, setThemeMode, setAccentColor, resetAccentColor } =
     useThemeSettings();
   const source = resolvedAccent.source;
   // Rascunho do campo #RRGGBB; `null` = mostrando a cor aplicada.
@@ -68,9 +68,13 @@ export function AppearanceSection() {
         Aparência
       </h2>
       <p className="settings-desc">
-        As alterações são aplicadas na hora. Por enquanto ficam salvas neste navegador; a
-        sincronização com a conta chega no Lote 1.
+        As alterações são aplicadas na hora e ficam salvas na sua conta, sem botão de salvar.
       </p>
+      {saveError && (
+        <p className="settings-alert" role="alert">
+          Não foi possível salvar na sua conta: {saveError}
+        </p>
+      )}
 
       <div className="settings-card">
         <div className="settings-card-title">Prévia ao vivo</div>

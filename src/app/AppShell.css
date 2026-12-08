@@ -67,3 +67,11 @@
     backdrop-filter: blur(2px);
   }
 }
+
+/* Enquanto as Configurações (carregadas sob demanda) baixam */
+.settings-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--bg-base);
+}

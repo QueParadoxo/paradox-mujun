@@ -154,6 +154,15 @@
   color: var(--text-muted);
   margin-bottom: 22px;
 }
+.settings-alert {
+  font-size: 12.5px;
+  padding: 9px 12px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-control);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--text-primary);
+}
 .settings-card {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -247,9 +256,12 @@
   font-weight: 700;
 }
 .field .is-emoji {
-  width: 54px;
+  width: 58px;
   flex-shrink: 0;
   text-align: center;
+}
+.inline-fields > input:not([type='color']) {
+  min-width: 0;
 }
 .profile-preview-card {
   border-radius: var(--radius-modal);
@@ -262,7 +274,25 @@
 }
 .pv-banner {
   height: 84px;
-  background: var(--accent);
+  background-color: var(--accent);
+  background-size: cover;
+  background-position: center;
+}
+.profile-actions {
+  margin-top: 4px;
+}
+.profile-grid .form-error,
+.profile-grid .form-ok,
+.password-form .form-error {
+  margin-bottom: 12px;
+}
+.password-form {
+  max-width: 360px;
+}
+.password-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .pv-body {
   padding: 0 16px 16px;

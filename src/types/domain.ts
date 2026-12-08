@@ -12,6 +12,8 @@ export interface User {
   customStatus?: string;
   /** `gradient` = degradê roxo→fúcsia; `neutral` = superfície cinza. */
   avatarStyle: 'gradient' | 'neutral';
+  /** Foto enviada pelo usuário (URL pública do bucket "avatars"). */
+  avatarUrl?: string;
 }
 
 export type RoleTone = 'owner' | 'mod';

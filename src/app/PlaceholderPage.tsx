@@ -6,7 +6,7 @@ interface Props {
   route: string;
 }
 
-/** Rotas que ainda não têm tela (convite e nova senha): mostra a rota e a conexão. */
+/** Rotas que ainda não têm tela (convite, Lote 1B): mostra a rota e a conexão. */
 export function PlaceholderPage({ route }: Props) {
   const params = useParams();
   const paramText = Object.entries(params)
@@ -26,8 +26,7 @@ export function PlaceholderPage({ route }: Props) {
           {supabaseHost ? `Supabase configurado (${supabaseHost}).` : 'Supabase não configurado.'}
         </p>
         <nav className="screen-links" aria-label="Atalhos">
-          <Link to="/login">Ir para o login</Link>
-          <Link to="/channels/@me">Abrir o app</Link>
+          <Link to="/channels/@me">Voltar para o app</Link>
         </nav>
       </div>
     </main>

@@ -1,16 +1,17 @@
 import { Headphones, HeadphoneOff, Mic, MicOff, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
-import { CURRENT_USER_ID, STATUS_LABEL, getUser } from '../../mocks/data';
+import { STATUS_LABEL } from '../../mocks/data';
+import { useCurrentUser } from './useCurrentUser';
 import './UserPanel.css';
 
 interface Props {
   onOpenSettings: (section: 'perfil' | 'aparencia') => void;
 }
 
-/** Cartão do usuário no rodapé da sidebar (degradê roxo→fúcsia). */
+/** Cartão do usuário logado no rodapé da sidebar (degradê roxo→fúcsia). */
 export function UserPanel({ onOpenSettings }: Props) {
-  const me = getUser(CURRENT_USER_ID);
+  const me = useCurrentUser();
   const [micMuted, setMicMuted] = useState(false);
   const [deafened, setDeafened] = useState(false);
 

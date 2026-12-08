@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/inter/400.css';
@@ -10,7 +11,9 @@ import './styles/tokens.css';
 import './styles/base.css';
 import { App } from './app/App';
 import { ErrorBoundary } from './app/ErrorBoundary';
+import { AuthProvider } from './features/auth/AuthProvider';
 import { UserSettingsProvider } from './features/settings/UserSettingsProvider';
+import { queryClient } from './lib/queryClient';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -20,9 +23,13 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <ErrorBoundary>
-      <UserSettingsProvider>
-        <App />
-      </UserSettingsProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <UserSettingsProvider>
+            <App />
+          </UserSettingsProvider>
+        </AuthProvider>
+      </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>,
 );
