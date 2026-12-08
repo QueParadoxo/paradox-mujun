@@ -143,12 +143,16 @@ export async function changeServerIcon(
 
 /** Exclui o servidor (só o dono, garantido pelo RLS). */
 export async function deleteServer(serverId: string, iconUrl: string | null): Promise<void> {
-  const db = getSupabase();
-  const { data, error } = await db.from('servers').delete().eq('id', serverId).select('id');
+  // O ícone é apagado ANTES: depois que o servidor some, ninguém mais tem
+  // MANAGE_SERVER nele e o arquivo ficaria órfão no Storage.
+  await removeServerIcon(serverId, iconUrl);
+  const { data, error } = await getSupabase()
+    .from('servers')
+    .delete()
+    .eq('id', serverId)
+    .select('id');
   if (error) fail('servers.delete', error);
   if (!data.length) throw new FriendlyError('Só o dono pode excluir o servidor.');
-  // O ícone fica órfão no Storage depois que o servidor some; tenta limpar.
-  await removeServerIcon(serverId, iconUrl);
 }
 
 export const OWNER_CANNOT_LEAVE =
