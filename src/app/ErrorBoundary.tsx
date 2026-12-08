@@ -31,11 +31,15 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.hasError) return this.props.children;
     return (
       <main className="screen" role="alert">
-        <h1>Algo deu errado</h1>
-        <p>O aplicativo encontrou um erro inesperado.</p>
-        <button type="button" onClick={this.handleReload}>
-          Recarregar aplicativo
-        </button>
+        <div className="screen-card">
+          <h1>Algo deu errado</h1>
+          <p>O aplicativo encontrou um erro inesperado.</p>
+          <div>
+            <button type="button" className="btn btn-primary" onClick={this.handleReload}>
+              Recarregar aplicativo
+            </button>
+          </div>
+        </div>
       </main>
     );
   }

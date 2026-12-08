@@ -1,9 +1,40 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <title>Paradox Mujun</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      Anti-piscada: aplica o tema salvo antes do React carregar.
+      Lê só "mujun:last-theme" ({ mode, accent } + variáveis --accent* já calculadas).
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var saved = JSON.parse(localStorage.getItem('mujun:last-theme') || 'null');
+          var mode = saved && saved.mode;
+          root.dataset.theme = mode === 'light' || mode === 'oled' ? mode : 'dark';
+          var vars = saved && saved.vars;
+          if (vars && typeof vars === 'object') {
+            for (var name in vars) {
+              var value = vars[name];
+              if (
+                /^--(accent|mention)[a-z-]*$/.test(name) &&
+                typeof value === 'string' &&
+                /^[#(),.%\w\s-]{1,80}$/.test(value)
+              ) {
+                root.style.setProperty(name, value);
+              }
+            }
+          }
+        } catch (e) {
+          root.dataset.theme = 'dark';
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript>O Paradox Mujun precisa de JavaScript ativado.</noscript>

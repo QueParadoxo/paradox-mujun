@@ -1,0 +1,199 @@
+/* =============================================================================
+   Paradox Mujun — Tokens da Proposta D (Obsidiana Nocturne)
+   ÚNICO lugar com cores literais do app. Componentes usam só var(--...).
+   Os tokens --accent* são sobrescritos em tempo de execução por src/lib/theme.ts
+   (e pelo script anti-piscada do index.html).
+   ============================================================================= */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Superfícies */
+  --bg-rail: #060608;
+  --bg-sidebar: #09090b;
+  --bg-right: #070709;
+  --bg-header: #050507;
+  --bg-base: #000000;
+  --bg-elevated: #0d0d11;
+  --bg-surface: #111115;
+  --bg-input: #101014;
+  --bg-hover: #141418;
+  --bg-active: #1c1c24;
+  --bg-backdrop: rgba(0, 0, 0, 0.8);
+
+  /* Texto */
+  --text-primary: #f2f3f5;
+  --text-normal: #dbdee1;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Bordas, rolagem e spoiler */
+  --border: #16161a;
+  --border-subtle: #1d1d24;
+  --border-strong: #262630;
+  --scroll-thumb: #1e1e24;
+  --scroll-thumb-hover: #2e2e38;
+  --spoiler-bg: #27272f;
+  --spoiler-hover: #32323d;
+
+  /* Sombras */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.72);
+  --shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.85);
+
+  /* Painel do usuário (brilho roxo→fúcsia) */
+  --user-card-bg: linear-gradient(
+    125deg,
+    rgba(16, 16, 20, 0.96) 0%,
+    rgba(46, 16, 60, 0.72) 65%,
+    rgba(124, 34, 145, 0.55) 100%
+  );
+  --user-card-border: rgba(168, 85, 247, 0.25);
+  --user-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --user-card-sub: rgba(233, 213, 255, 0.78);
+  --user-card-dot-border: #120b18;
+  --user-card-btn-hover: rgba(255, 255, 255, 0.12);
+
+  --avatar-gradient: linear-gradient(135deg, #a855f7 0%, #c026d3 100%);
+
+  /* Destaque padrão: D2 Violeta Mujun (recalculado por theme.ts) */
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-contrast: #ffffff;
+  --accent-text: #b794ff;
+  --accent-soft: rgba(124, 58, 237, 0.16);
+  --accent-glow: 0 8px 20px rgba(124, 58, 237, 0.28);
+  --mention-bg: rgba(124, 58, 237, 0.15);
+  --mention-border: #7c3aed;
+
+  /* Estados */
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --status-dnd: #f43f5e;
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.16);
+  --status-offline: #71717a;
+
+  /* Cores de cargo (dados fictícios até o Lote 3) */
+  --role-owner: #f59e0b;
+  --role-mod: #c084fc;
+
+  /* Texto fixo sobre cores sólidas (avatares, badges vermelhos, botão perigo) */
+  --on-solid: #ffffff;
+  --switch-knob: #ffffff;
+  --logo-highlight: rgba(255, 255, 255, 0.16);
+  --theme-swatch-border: rgba(128, 128, 145, 0.25);
+}
+
+[data-theme='oled'] {
+  color-scheme: dark;
+  --bg-rail: #000000;
+  --bg-sidebar: #000000;
+  --bg-right: #000000;
+  --bg-header: #000000;
+  --bg-base: #000000;
+  --bg-elevated: #08080b;
+  --bg-surface: #0c0c10;
+  --bg-input: #09090d;
+  --bg-hover: #111116;
+  --bg-active: #181820;
+  --bg-backdrop: rgba(0, 0, 0, 0.88);
+  --text-primary: #f5f6f8;
+  --text-normal: #e4e6ea;
+  --border: #16161a;
+  --border-subtle: #1b1b22;
+  --border-strong: #262630;
+  --spoiler-bg: #1e1e26;
+  --spoiler-hover: #292934;
+  --user-card-bg: linear-gradient(
+    125deg,
+    rgba(0, 0, 0, 0.98) 0%,
+    rgba(46, 16, 60, 0.62) 68%,
+    rgba(124, 34, 145, 0.42) 100%
+  );
+  --user-card-dot-border: #050208;
+  --danger: #f43f5e;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-rail: #ececf2;
+  --bg-sidebar: #f4f4f8;
+  --bg-right: #f7f7fa;
+  --bg-header: #fafafc;
+  --bg-base: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-surface: #f4f4f8;
+  --bg-input: #f4f4f8;
+  --bg-hover: #eaeaf2;
+  --bg-active: #e1e1ec;
+  --bg-backdrop: rgba(17, 17, 24, 0.45);
+  --text-primary: #111118;
+  --text-normal: #27272a;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --border: #e4e4ec;
+  --border-subtle: #ededf4;
+  --border-strong: #cfcfda;
+  --scroll-thumb: #d4d4df;
+  --scroll-thumb-hover: #b8b8c8;
+  --spoiler-bg: #d4d4df;
+  --spoiler-hover: #c4c4d2;
+  --shadow-sm: 0 2px 6px rgba(17, 17, 24, 0.06);
+  --shadow-md: 0 10px 24px rgba(17, 17, 24, 0.1);
+  --shadow-lg: 0 20px 44px rgba(17, 17, 24, 0.14);
+  --user-card-bg: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(243, 232, 255, 0.92) 65%,
+    rgba(233, 213, 255, 0.85) 100%
+  );
+  --user-card-border: rgba(168, 85, 247, 0.3);
+  --user-card-shadow: 0 6px 20px rgba(88, 28, 135, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --user-card-sub: #6b21a8;
+  --user-card-dot-border: #f5ecff;
+  --user-card-btn-hover: rgba(88, 28, 135, 0.08);
+  --success: #059669;
+  --warning: #d97706;
+  --status-dnd: #e11d48;
+  --danger: #be123c;
+  --status-offline: #94a3b8;
+  --role-owner: #b45309;
+  --role-mod: #7e22ce;
+}
+
+/* Independentes do modo: forma, tipografia, movimento e amostras dos 3 temas */
+:root {
+  --radius-tag: 4px;
+  --radius-item: 6px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-server: 14px;
+  --radius-modal: 16px;
+  --radius-full: 999px;
+
+  --font-sans:
+    'Inter', system-ui, -apple-system, 'Segoe UI', 'Apple Color Emoji', 'Segoe UI Emoji',
+    'Noto Color Emoji', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --transition-fast: 150ms ease;
+  --transition-base: 200ms ease;
+
+  /* Amostras fixas dos quadrados de tema em Configurações > Aparência */
+  --swatch-dark-rail: #060608;
+  --swatch-dark-sidebar: #09090b;
+  --swatch-dark-base: #000000;
+  --swatch-dark-border: #16161a;
+  --swatch-light-rail: #ececf2;
+  --swatch-light-sidebar: #f4f4f8;
+  --swatch-light-base: #ffffff;
+  --swatch-light-border: #e4e4ec;
+  --swatch-oled-rail: #000000;
+  --swatch-oled-sidebar: #000000;
+  --swatch-oled-base: #000000;
+  --swatch-oled-border: #16161a;
+}

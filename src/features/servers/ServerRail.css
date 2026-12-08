@@ -1,0 +1,109 @@
+.rail {
+  width: 72px;
+  flex-shrink: 0;
+  background: var(--bg-rail);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.server-pill {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  position: relative;
+  flex-shrink: 0;
+  transition:
+    border-radius var(--transition-base),
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    color var(--transition-base);
+}
+.server-pill:hover,
+.server-pill:focus-visible,
+.server-pill.is-active {
+  border-radius: var(--radius-server);
+}
+.server-pill:hover {
+  background: var(--bg-active);
+  border-color: var(--border-strong);
+}
+.server-pill.is-active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+  box-shadow: var(--accent-glow);
+}
+
+/* Indicador à esquerda: barra alta no ativo, ponto em não lidos, médio no hover */
+.server-pill::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  width: 3px;
+  height: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--text-primary);
+  transition: height var(--transition-base);
+}
+.server-pill.is-unread::before {
+  height: 8px;
+}
+.server-pill:not(.is-active):not(.is-add):hover::before {
+  height: 18px;
+}
+.server-pill.is-active::before {
+  height: 30px;
+}
+
+.rail-badge {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  border: 2px solid var(--bg-rail);
+  height: 20px;
+}
+
+.rail-sep {
+  width: 32px;
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 2px 0;
+  flex-shrink: 0;
+}
+
+.server-pill.is-add {
+  color: var(--success);
+}
+.server-pill.is-add:hover {
+  background: var(--success);
+  color: var(--on-solid);
+  border-color: transparent;
+}

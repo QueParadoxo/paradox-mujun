@@ -6,9 +6,11 @@ interface Props {
 export function ConfigErrorScreen({ message }: Props) {
   return (
     <main className="screen" role="alert">
-      <h1>Paradox Mujun — configuração incompleta</h1>
-      <p>A conexão com o Supabase não foi configurada.</p>
-      <p className="detail">{message}</p>
+      <div className="screen-card">
+        <h1>Paradox Mujun — configuração incompleta</h1>
+        <p>A conexão com o Supabase não foi configurada.</p>
+        <p className="muted">{message}</p>
+      </div>
     </main>
   );
 }

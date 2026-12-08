@@ -1,0 +1,69 @@
+.app-shell {
+  position: relative;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  background: var(--bg-base);
+}
+
+.left-nav {
+  display: flex;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+.right-drawer {
+  display: flex;
+  min-height: 0;
+  flex-shrink: 0;
+}
+.right-drawer:focus {
+  outline: none;
+}
+
+.drawer-backdrop {
+  display: none;
+}
+
+/* Telas estreitas (< 1024px): colunas laterais viram gavetas */
+@media (max-width: 1023px) {
+  .left-nav,
+  .right-drawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 30;
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--transition-base);
+  }
+  .left-nav {
+    left: 0;
+    max-width: calc(100vw - 48px);
+    transform: translateX(-100%);
+  }
+  .right-drawer {
+    right: 0;
+    max-width: calc(100vw - 48px);
+    transform: translateX(100%);
+  }
+  .left-nav.is-open,
+  .right-drawer.is-open {
+    transform: translateX(0);
+  }
+  .left-nav:not(.is-open),
+  .right-drawer:not(.is-open) {
+    box-shadow: none;
+  }
+  .left-nav .sidebar {
+    min-width: 0;
+    flex: 1 1 256px;
+  }
+  .drawer-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: var(--bg-backdrop);
+    backdrop-filter: blur(2px);
+  }
+}

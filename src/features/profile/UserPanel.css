@@ -1,0 +1,68 @@
+.user-card-glow {
+  margin: 0 8px 10px;
+  padding: 8px;
+  border-radius: var(--radius-card);
+  background: var(--user-card-bg);
+  border: 1px solid var(--user-card-border);
+  box-shadow: var(--user-card-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 2px;
+  border-radius: var(--radius-control);
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-card-glow .user-sub {
+  color: var(--user-card-sub);
+}
+
+.user-card-glow .avatar {
+  box-shadow: var(--shadow-sm);
+}
+
+.user-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.user-card-glow .icon-btn:hover {
+  background: var(--user-card-btn-hover);
+}
