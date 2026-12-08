@@ -1,5 +1,5 @@
 import { Avatar } from '../../components/Avatar';
-import { CURRENT_USER_ID, STATUS_LABEL, getUser } from '../../mocks/data';
+import { STATUS_LABEL, getUser } from '../../mocks/data';
 import type { Role, Server, User } from '../../types/domain';
 import './MemberList.css';
 
@@ -71,7 +71,6 @@ export function MemberList({ server, id }: Props) {
                         >
                           {user.displayName}
                         </span>
-                        {user.id === CURRENT_USER_ID && <span className="soft-badge">VOCÊ</span>}
                       </span>
                       <span className="member-sub">
                         {user.status === 'offline'

@@ -14,7 +14,6 @@ interface Props {
 
 export function MessageItem({ message, grouped, role }: Props) {
   const author = getUser(message.authorId);
-  const isMe = author.id === CURRENT_USER_ID;
   const mentionsMe = message.content.some(
     (s) => s.type === 'mention' && s.userId === CURRENT_USER_ID,
   );
@@ -46,7 +45,6 @@ export function MessageItem({ message, grouped, role }: Props) {
               {author.displayName}
             </span>
             {role?.badge && <span className="soft-badge">{role.badge}</span>}
-            {isMe && <span className="soft-badge">VOCÊ</span>}
             <time
               className="msg-time"
               dateTime={message.createdAt}
