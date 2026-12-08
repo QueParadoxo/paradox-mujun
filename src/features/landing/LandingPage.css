@@ -1,0 +1,326 @@
+/* Página inicial pública. Só tokens. */
+
+.landing-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 4vw, 48px);
+  background: var(--brand-topbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  border-radius: var(--radius-control);
+}
+.landing-brand .logo-mark {
+  border-radius: 10px;
+}
+
+.landing-top-cta {
+  text-decoration: none;
+  padding: 9px 18px;
+  font-size: 13px;
+  border-radius: var(--radius-full);
+}
+
+.landing-main {
+  flex: 1;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: clamp(32px, 6vh, 72px) clamp(16px, 4vw, 48px) 40px;
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.landing-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.landing-title {
+  font-size: clamp(36px, 4.8vw, 64px);
+  line-height: 0.98;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  margin-bottom: 22px;
+  background: var(--brand-title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-wrap: balance;
+}
+
+.landing-lead {
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 34em;
+}
+
+/* Mockup: monitor + celular sobreposto */
+.landing-mockup {
+  position: relative;
+  padding: 0 0 40px 0;
+}
+
+.mock-monitor {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mock-monitor-screen {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--device-frame);
+  border: 1px solid var(--device-frame-edge);
+  box-shadow: var(--device-shadow);
+}
+.mock-monitor-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: 6px;
+  background: var(--device-bezel);
+}
+.mock-monitor-neck {
+  width: 14%;
+  height: 34px;
+  background: var(--device-stand);
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+}
+.mock-monitor-base {
+  width: 34%;
+  height: 10px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--device-stand);
+  border: 1px solid var(--device-frame-edge);
+}
+
+.mock-phone {
+  position: absolute;
+  left: -6%;
+  bottom: 0;
+  width: 24%;
+  min-width: 120px;
+  aspect-ratio: 390 / 844;
+  padding: 7px;
+  border-radius: 26px;
+  background: var(--device-frame);
+  border: 1px solid var(--device-frame-edge);
+  box-shadow: var(--device-shadow);
+}
+.mock-phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--device-bezel);
+}
+.mock-phone-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Botões centralizados abaixo */
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: clamp(28px, 5vh, 56px);
+}
+
+.landing-btn {
+  padding: 15px 26px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  gap: 10px;
+}
+.btn-primary.landing-btn {
+  box-shadow:
+    var(--accent-glow),
+    0 0 0 1px var(--logo-highlight) inset;
+}
+.btn-primary.landing-btn:hover svg {
+  transform: translateX(3px);
+}
+.landing-btn svg {
+  transition: transform var(--transition-fast);
+}
+
+.landing-btn-ghost {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+.landing-btn-ghost[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+.landing-btn-ghost[aria-disabled='true']:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.soon-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Dica do botão desativado (aparece no mouse e no foco do teclado) */
+.landing-download {
+  position: relative;
+  display: inline-flex;
+}
+.landing-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  white-space: nowrap;
+  padding: 7px 11px;
+  border-radius: var(--radius-control);
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+.landing-download:hover .landing-tooltip,
+.landing-download:focus-within .landing-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 20px clamp(16px, 4vw, 48px);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.landing-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.landing-footer-link:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+  }
+  .landing-copy {
+    text-align: center;
+  }
+  .landing-lead {
+    margin: 0 auto;
+  }
+  .landing-mockup {
+    width: min(620px, 100%);
+    margin: 0 auto;
+    padding-left: 10%;
+  }
+  .mock-phone {
+    left: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .landing-brand span {
+    font-size: 15px;
+  }
+  .landing-top-cta {
+    padding: 8px 14px;
+  }
+  .landing-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .landing-download,
+  .landing-btn {
+    width: 100%;
+  }
+  .landing-btn {
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+  .landing-tooltip {
+    white-space: normal;
+    width: max-content;
+    max-width: 90vw;
+  }
+  .mock-phone {
+    min-width: 92px;
+    border-radius: 18px;
+    padding: 5px;
+  }
+  .mock-phone-screen {
+    border-radius: 14px;
+  }
+  .landing-footer {
+    justify-content: center;
+  }
+}

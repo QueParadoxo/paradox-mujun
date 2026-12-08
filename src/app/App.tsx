@@ -7,6 +7,7 @@ import { PlaceholderPage } from './PlaceholderPage';
 import { RouteFallback } from './RouteFallback';
 
 // Telas carregadas sob demanda (reduz o bundle inicial).
+const LandingPage = lazy(() => import('../features/landing/LandingPage'));
 const LoginPage = lazy(() => import('../features/auth/LoginPage'));
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage'));
 const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage'));
@@ -22,6 +23,7 @@ export function App() {
     <HashRouter>
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
           <Route element={<GuestOnly />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -34,7 +36,7 @@ export function App() {
             <Route path="/channels/:serverId/:channelId" element={<AppShell />} />
             <Route path="/invite/:code" element={<PlaceholderPage route="#/invite/:code" />} />
           </Route>
-          <Route path="*" element={<Navigate to="/channels/@me" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
     </HashRouter>

@@ -86,6 +86,25 @@
   --switch-knob: #ffffff;
   --logo-highlight: rgba(255, 255, 255, 0.16);
   --theme-swatch-border: rgba(128, 128, 145, 0.25);
+
+  /* Páginas públicas (início e login): fundo da marca e molduras do mockup */
+  --brand-bg: #030305;
+  --brand-glow-a: rgba(124, 58, 237, 0.34);
+  --brand-glow-b: rgba(192, 38, 211, 0.18);
+  --brand-glow-c: rgba(90, 82, 232, 0.16);
+  --brand-particle: rgba(196, 181, 253, 0.7);
+  --brand-particle-glow: rgba(167, 139, 250, 0.55);
+  --brand-watermark: rgba(167, 139, 250, 0.028);
+  --brand-grid-line: rgba(255, 255, 255, 0.022);
+  --brand-topbar-bg: rgba(3, 3, 5, 0.7);
+  --brand-title-gradient: linear-gradient(100deg, #ffffff 0%, #e9ddff 45%, #b794ff 100%);
+  --device-frame: #121218;
+  --device-frame-edge: #2a2a35;
+  --device-bezel: #050507;
+  --device-stand: linear-gradient(180deg, #1a1a22 0%, #0d0d12 100%);
+  --device-shadow: 0 40px 90px rgba(0, 0, 0, 0.75), 0 0 60px rgba(124, 58, 237, 0.18);
+  --tooltip-bg: #1c1c24;
+  --tooltip-text: #f2f3f5;
 }
 
 [data-theme='oled'] {
@@ -163,6 +182,20 @@
   --status-offline: #94a3b8;
   --role-owner: #b45309;
   --role-mod: #7e22ce;
+
+  --brand-bg: #f7f5fd;
+  --brand-glow-a: rgba(124, 58, 237, 0.2);
+  --brand-glow-b: rgba(192, 38, 211, 0.12);
+  --brand-glow-c: rgba(90, 82, 232, 0.12);
+  --brand-particle: rgba(124, 58, 237, 0.45);
+  --brand-particle-glow: rgba(124, 58, 237, 0.25);
+  --brand-watermark: rgba(124, 58, 237, 0.05);
+  --brand-grid-line: rgba(17, 17, 24, 0.035);
+  --brand-topbar-bg: rgba(255, 255, 255, 0.72);
+  --brand-title-gradient: linear-gradient(100deg, #111118 0%, #3b1d7a 50%, #6d28d9 100%);
+  --device-shadow: 0 36px 80px rgba(46, 16, 101, 0.25), 0 0 50px rgba(124, 58, 237, 0.15);
+  --tooltip-bg: #111118;
+  --tooltip-text: #ffffff;
 }
 
 /* Independentes do modo: forma, tipografia, movimento e amostras dos 3 temas */
@@ -179,6 +212,9 @@
     'Inter', system-ui, -apple-system, 'Segoe UI', 'Apple Color Emoji', 'Segoe UI Emoji',
     'Noto Color Emoji', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Máscaras (só o canal alfa importa) */
+  --mask-solid: #000000;
 
   --transition-fast: 150ms ease;
   --transition-base: 200ms ease;

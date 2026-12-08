@@ -1,0 +1,108 @@
+/* Fundo da marca (páginas públicas). Só tokens. */
+.brand-page {
+  position: relative;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--brand-bg);
+  isolation: isolate;
+}
+
+.brand-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.brand-glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(45% 40% at 72% 28%, var(--brand-glow-a) 0%, transparent 70%),
+    radial-gradient(35% 35% at 18% 78%, var(--brand-glow-b) 0%, transparent 70%),
+    radial-gradient(40% 30% at 50% 105%, var(--brand-glow-c) 0%, transparent 70%);
+  animation: brand-drift 26s ease-in-out infinite alternate;
+}
+
+/* Grade bem sutil, sumindo nas bordas */
+.brand-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--brand-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--brand-grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, var(--mask-solid) 30%, transparent 80%);
+}
+
+.brand-watermark {
+  position: absolute;
+  right: -6vw;
+  bottom: -10vh;
+  width: min(62vw, 760px);
+  aspect-ratio: 1;
+  color: var(--brand-watermark);
+  mask-image: linear-gradient(160deg, var(--mask-solid) 20%, transparent 85%);
+}
+.brand-watermark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brand-particles > span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--brand-particle);
+  box-shadow: 0 0 6px var(--brand-particle-glow);
+  opacity: 0;
+  animation: brand-float var(--duration) ease-in-out var(--delay) infinite;
+}
+
+.brand-content {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes brand-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+@keyframes brand-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -36px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-glow {
+    animation: none;
+  }
+  .brand-particles > span {
+    animation: none;
+    opacity: 0.45;
+  }
+}
