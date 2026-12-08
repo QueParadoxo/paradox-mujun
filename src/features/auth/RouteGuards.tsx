@@ -15,13 +15,18 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-/** Login e cadastro: com sessão → volta para a rota pedida ou #/channels/@me. */
+/** Só rotas internas do app (evita redirecionar para outro lugar). */
+function isReturnTarget(path: string | undefined): path is string {
+  return Boolean(path && (path.startsWith('/channels/') || path.startsWith('/invite/')));
+}
+
+/** Login e cadastro: com sessão → volta para a rota pedida (canal ou convite) ou #/channels/@me. */
 export function GuestOnly() {
   const { status } = useAuth();
   const location = useLocation();
   if (status === 'signedIn') {
     const from = (location.state as FromState | null)?.from;
-    const target = from && from.startsWith('/channels/') ? from : '/channels/@me';
+    const target = isReturnTarget(from) ? from : '/channels/@me';
     return <Navigate to={target} replace />;
   }
   return <Outlet />;

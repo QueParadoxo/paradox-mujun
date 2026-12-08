@@ -1,55 +1,138 @@
 import {
   ChevronDown,
+  Ellipsis,
   FolderPlus,
   Hash,
   LogOut,
-  MicOff,
+  Pencil,
   Plus,
   Settings,
-  Shield,
-  SlidersHorizontal,
+  Trash2,
   UserPlus,
   Volume2,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Avatar } from '../../components/Avatar';
-import { DropdownMenu } from '../../components/DropdownMenu';
-import { getUser } from '../../mocks/data';
-import type { Channel, Server } from '../../types/domain';
+import { DropdownMenu, type MenuItem } from '../../components/DropdownMenu';
+import type { PermissionName } from '../../lib/permissions';
+import {
+  DeleteServerModal,
+  InviteModal,
+  LeaveServerModal,
+  ServerSettingsModal,
+} from '../servers/ServerModals';
+import type {
+  ServerCategory,
+  ServerChannel,
+  ServerStructure,
+  ServerSummary,
+} from '../servers/serverModel';
+import { CategoryModal, CreateChannelModal, EditChannelModal } from './ChannelModals';
 import './Sidebar.css';
 
+type Dialog =
+  | { kind: 'invite' }
+  | { kind: 'settings' }
+  | { kind: 'leave' }
+  | { kind: 'delete' }
+  | { kind: 'createChannel'; categoryId: string | null }
+  | { kind: 'editChannel'; channel: ServerChannel }
+  | { kind: 'category'; category?: ServerCategory; startWithDelete?: boolean };
+
 interface Props {
-  server: Server;
-  activeChannelId: string;
+  server: ServerSummary;
+  /** `undefined` enquanto carrega. */
+  structure: ServerStructure | undefined;
+  structureError: string | null;
+  activeChannelId: string | null;
+  isOwner: boolean;
+  can: (name: PermissionName) => boolean;
   onNavigate?: () => void;
   footer: ReactNode;
 }
 
-export function ChannelSidebar({ server, activeChannelId, onNavigate, footer }: Props) {
+export function ChannelSidebar({
+  server,
+  structure,
+  structureError,
+  activeChannelId,
+  isOwner,
+  can,
+  onNavigate,
+  footer,
+}: Props) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const close = () => setDialog(null);
 
-  const menuItems = [
-    {
+  const canManageChannels = can('MANAGE_CHANNELS');
+  const canManageServer = can('MANAGE_SERVER');
+  const canInvite = can('CREATE_INVITE');
+
+  const menuItems: MenuItem[] = [];
+  if (canInvite) {
+    menuItems.push({
+      id: 'invite',
+      label: 'Convidar pessoas',
+      icon: <UserPlus size={16} aria-hidden="true" />,
+      onSelect: () => setDialog({ kind: 'invite' }),
+    });
+  }
+  if (canManageServer) {
+    menuItems.push({
       id: 'settings',
       label: 'Configurações do servidor',
       icon: <Settings size={16} aria-hidden="true" />,
-    },
-    { id: 'roles', label: 'Cargos e permissões', icon: <Shield size={16} aria-hidden="true" /> },
-    { id: 'invite', label: 'Convidar pessoas', icon: <UserPlus size={16} aria-hidden="true" /> },
-    { id: 'channel', label: 'Criar canal', icon: <Plus size={16} aria-hidden="true" /> },
-    {
-      id: 'category',
-      label: 'Criar categoria',
-      icon: <FolderPlus size={16} aria-hidden="true" />,
-    },
-    {
-      id: 'leave',
-      label: 'Sair do servidor',
+      onSelect: () => setDialog({ kind: 'settings' }),
+    });
+  }
+  if (canManageChannels && structure) {
+    menuItems.push(
+      {
+        id: 'channel',
+        label: 'Criar canal',
+        icon: <Plus size={16} aria-hidden="true" />,
+        onSelect: () =>
+          setDialog({ kind: 'createChannel', categoryId: structure.categories[0]?.id ?? null }),
+      },
+      {
+        id: 'category',
+        label: 'Criar categoria',
+        icon: <FolderPlus size={16} aria-hidden="true" />,
+        onSelect: () => setDialog({ kind: 'category' }),
+      },
+    );
+  }
+  // O dono também vê "Sair": o app explica que o dono só pode excluir.
+  menuItems.push({
+    id: 'leave',
+    label: 'Sair do servidor',
+    danger: true,
+    icon: <LogOut size={16} aria-hidden="true" />,
+    onSelect: () => setDialog({ kind: 'leave' }),
+  });
+  if (isOwner) {
+    menuItems.push({
+      id: 'delete',
+      label: 'Excluir servidor',
       danger: true,
-      icon: <LogOut size={16} aria-hidden="true" />,
-    },
-  ];
+      icon: <Trash2 size={16} aria-hidden="true" />,
+      onSelect: () => setDialog({ kind: 'delete' }),
+    });
+  }
+
+  const renderChannels = (channels: ServerChannel[], isCollapsed: boolean) =>
+    (isCollapsed ? channels.filter((c) => c.id === activeChannelId) : channels).map((channel) => (
+      <li key={channel.id}>
+        <ChannelItem
+          channel={channel}
+          active={channel.id === activeChannelId}
+          canManage={canManageChannels}
+          onNavigate={onNavigate}
+          onEdit={() => setDialog({ kind: 'editChannel', channel })}
+        />
+      </li>
+    ));
 
   return (
     <aside className="sidebar" aria-label={`Canais de ${server.name}`}>
@@ -61,7 +144,6 @@ export function ChannelSidebar({ server, activeChannelId, onNavigate, footer }: 
           trigger={
             <>
               <span className="sidebar-title">
-                <span className="online-dot" aria-hidden="true" />
                 <span>{server.name}</span>
               </span>
               <ChevronDown size={16} aria-hidden="true" />
@@ -71,28 +153,51 @@ export function ChannelSidebar({ server, activeChannelId, onNavigate, footer }: 
       </header>
 
       <div className="channel-list">
-        <div className="quick-actions">
-          <button type="button" className="quick-btn">
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            <span>Configurar Servidor</span>
-          </button>
-          <button type="button" className="quick-btn">
-            <Shield size={16} aria-hidden="true" />
-            <span>Cargos e Permissões</span>
-          </button>
-          <button type="button" className="quick-btn">
-            <UserPlus size={16} aria-hidden="true" />
-            <span>Convidar pessoas</span>
-          </button>
-        </div>
+        {(canInvite || canManageServer) && (
+          <div className="quick-actions">
+            {canInvite && (
+              <button
+                type="button"
+                className="quick-btn"
+                onClick={() => setDialog({ kind: 'invite' })}
+              >
+                <UserPlus size={16} aria-hidden="true" />
+                <span>Convidar pessoas</span>
+              </button>
+            )}
+            {canManageServer && (
+              <button
+                type="button"
+                className="quick-btn"
+                onClick={() => setDialog({ kind: 'settings' })}
+              >
+                <Settings size={16} aria-hidden="true" />
+                <span>Configurações do servidor</span>
+              </button>
+            )}
+          </div>
+        )}
 
-        {server.categories.map((category) => {
+        {structureError && (
+          <p className="sidebar-note" role="alert">
+            {structureError}
+          </p>
+        )}
+        {!structure && !structureError && (
+          <p className="sidebar-note" aria-busy="true">
+            Carregando canais…
+          </p>
+        )}
+
+        {structure && structure.uncategorized.length > 0 && (
+          <ul className="item-list" aria-label="Canais sem categoria">
+            {renderChannels(structure.uncategorized, false)}
+          </ul>
+        )}
+
+        {structure?.categories.map((category) => {
           const isCollapsed = collapsed[category.id] ?? false;
-          const listId = `cat-${server.id}-${category.id}`;
-          // Recolhida: mantém visível só o canal ativo (como no Discord).
-          const visible = isCollapsed
-            ? category.channels.filter((c) => c.id === activeChannelId)
-            : category.channels;
+          const listId = `cat-${category.id}`;
           return (
             <section key={category.id} aria-label={category.name}>
               <div className="section-head">
@@ -106,26 +211,46 @@ export function ChannelSidebar({ server, activeChannelId, onNavigate, footer }: 
                   <ChevronDown size={12} aria-hidden="true" />
                   {category.name}
                 </button>
-                <button
-                  type="button"
-                  className="section-add"
-                  aria-label={`Criar canal em ${category.name}`}
-                  title="Criar canal"
-                >
-                  <Plus size={14} aria-hidden="true" />
-                </button>
+                {canManageChannels && (
+                  <span className="section-tools">
+                    <button
+                      type="button"
+                      className="section-add"
+                      aria-label={`Criar canal em ${category.name}`}
+                      title="Criar canal"
+                      onClick={() => setDialog({ kind: 'createChannel', categoryId: category.id })}
+                    >
+                      <Plus size={14} aria-hidden="true" />
+                    </button>
+                    <DropdownMenu
+                      triggerLabel={`Opções da categoria ${category.name}`}
+                      triggerClassName="section-add"
+                      trigger={<Ellipsis size={14} aria-hidden="true" />}
+                      items={[
+                        {
+                          id: 'rename',
+                          label: 'Renomear categoria',
+                          icon: <Pencil size={16} aria-hidden="true" />,
+                          onSelect: () => setDialog({ kind: 'category', category }),
+                        },
+                        {
+                          id: 'delete',
+                          label: 'Excluir categoria',
+                          danger: true,
+                          icon: <Trash2 size={16} aria-hidden="true" />,
+                          onSelect: () =>
+                            setDialog({ kind: 'category', category, startWithDelete: true }),
+                        },
+                      ]}
+                    />
+                  </span>
+                )}
               </div>
               <ul className="item-list" id={listId}>
-                {visible.map((channel) => (
-                  <li key={channel.id}>
-                    <ChannelItem
-                      serverId={server.id}
-                      channel={channel}
-                      active={channel.id === activeChannelId}
-                      onNavigate={onNavigate}
-                    />
-                  </li>
-                ))}
+                {renderChannels(category.channels, isCollapsed)}
+                {!isCollapsed && category.channels.length === 0 && (
+                  <li className="sidebar-note is-inline">Nenhum canal</li>
+                )}
               </ul>
             </section>
           );
@@ -133,87 +258,95 @@ export function ChannelSidebar({ server, activeChannelId, onNavigate, footer }: 
       </div>
 
       {footer}
+
+      {dialog?.kind === 'invite' && <InviteModal server={server} onClose={close} />}
+      {dialog?.kind === 'settings' && <ServerSettingsModal server={server} onClose={close} />}
+      {dialog?.kind === 'leave' && (
+        <LeaveServerModal
+          server={server}
+          onClose={close}
+          onDeleteInstead={() => setDialog({ kind: 'delete' })}
+        />
+      )}
+      {dialog?.kind === 'delete' && <DeleteServerModal server={server} onClose={close} />}
+      {dialog?.kind === 'createChannel' && structure && (
+        <CreateChannelModal
+          serverId={server.id}
+          structure={structure}
+          defaultCategoryId={dialog.categoryId}
+          onClose={close}
+        />
+      )}
+      {dialog?.kind === 'editChannel' && (
+        <EditChannelModal channel={dialog.channel} onClose={close} />
+      )}
+      {dialog?.kind === 'category' && structure && (
+        <CategoryModal
+          serverId={server.id}
+          structure={structure}
+          category={dialog.category}
+          startWithDelete={dialog.startWithDelete}
+          onClose={close}
+        />
+      )}
     </aside>
   );
 }
 
 interface ItemProps {
-  serverId: string;
-  channel: Channel;
+  channel: ServerChannel;
   active: boolean;
+  canManage: boolean;
   onNavigate?: () => void;
+  onEdit: () => void;
 }
 
-function ChannelItem({ serverId, channel, active, onNavigate }: ItemProps) {
+function ChannelItem({ channel, active, canManage, onNavigate, onEdit }: ItemProps) {
+  const editButton = canManage && (
+    <button
+      type="button"
+      className="ch-edit"
+      aria-label={`Editar canal ${channel.name}`}
+      title="Editar canal"
+      onClick={onEdit}
+    >
+      <Settings size={14} aria-hidden="true" />
+    </button>
+  );
+
   if (channel.type === 'voice') {
-    const live = channel.participants.length > 0;
     return (
-      <>
-        <button
-          type="button"
-          className="ch-item"
-          title="Entrar na voz (Lote 6)"
-          aria-label={`Canal de voz ${channel.name}${live ? `, ${channel.participants.length} conectados` : ''}`}
+      <div className="ch-row">
+        <span
+          className="ch-item is-voice"
+          title="Entrar na voz chega no Lote 6"
+          aria-label={`Canal de voz ${channel.name} (entrar na voz chega no Lote 6)`}
+          role="img"
         >
-          <span className={live ? 'ch-icon is-live' : 'ch-icon'}>
+          <span className="ch-icon">
             <Volume2 size={16} aria-hidden="true" />
           </span>
           <span className="ch-name">{channel.name}</span>
-          {live && channel.elapsed && (
-            <span className="ch-elapsed" aria-hidden="true">
-              {channel.elapsed}
-            </span>
-          )}
-        </button>
-        {live && (
-          <ul className="voice-users" aria-label={`Conectados em ${channel.name}`}>
-            {channel.participants.map((p) => {
-              const user = getUser(p.userId);
-              return (
-                <li key={p.userId} className="voice-user">
-                  <Avatar
-                    user={user}
-                    size={22}
-                    className={p.speaking ? 'is-speaking' : undefined}
-                  />
-                  <span>{user.displayName}</span>
-                  {p.speaking && <span className="sr-only">(falando)</span>}
-                  {p.muted && (
-                    <MicOff size={13} className="muted-icon" aria-label="Microfone desativado" />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </>
+        </span>
+        {editButton}
+      </div>
     );
   }
 
-  const classes = [
-    'ch-item',
-    active ? 'is-active' : '',
-    !active && channel.unread ? 'is-unread' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
   return (
-    <Link
-      to={`/channels/${serverId}/${channel.id}`}
-      className={classes}
-      aria-current={active ? 'page' : undefined}
-      aria-label={`${channel.name}${channel.mentions ? `, ${channel.mentions} menções` : channel.unread ? ', não lido' : ''}`}
-      onClick={onNavigate}
-    >
-      <span className="ch-icon">
-        <Hash size={16} aria-hidden="true" />
-      </span>
-      <span className="ch-name">{channel.name}</span>
-      {channel.mentions ? (
-        <span className="count-badge" aria-hidden="true">
-          {channel.mentions}
+    <div className={active ? 'ch-row is-active' : 'ch-row'}>
+      <Link
+        to={`/channels/${channel.serverId}/${channel.id}`}
+        className={active ? 'ch-item is-active' : 'ch-item'}
+        aria-current={active ? 'page' : undefined}
+        onClick={onNavigate}
+      >
+        <span className="ch-icon">
+          <Hash size={16} aria-hidden="true" />
         </span>
-      ) : null}
-    </Link>
+        <span className="ch-name">{channel.name}</span>
+      </Link>
+      {editButton}
+    </div>
   );
 }

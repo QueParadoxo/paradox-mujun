@@ -3,7 +3,6 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { GuestOnly, RequireAuth } from '../features/auth/RouteGuards';
 import { supabaseConfigError } from '../lib/supabase';
 import { ConfigErrorScreen } from './ConfigErrorScreen';
-import { PlaceholderPage } from './PlaceholderPage';
 import { RouteFallback } from './RouteFallback';
 
 // Telas carregadas sob demanda (reduz o bundle inicial).
@@ -12,7 +11,7 @@ const LoginPage = lazy(() => import('../features/auth/LoginPage'));
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage'));
 const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage'));
 const AppShell = lazy(() => import('./AppShell'));
-const ServerRedirect = lazy(() => import('./ServerRedirect'));
+const InvitePage = lazy(() => import('../features/invites/InvitePage'));
 
 export function App() {
   if (supabaseConfigError) {
@@ -32,9 +31,9 @@ export function App() {
           <Route element={<RequireAuth />}>
             <Route path="/channels/@me" element={<AppShell />} />
             <Route path="/channels/@me/:dmId" element={<AppShell />} />
-            <Route path="/channels/:serverId" element={<ServerRedirect />} />
+            <Route path="/channels/:serverId" element={<AppShell />} />
             <Route path="/channels/:serverId/:channelId" element={<AppShell />} />
-            <Route path="/invite/:code" element={<PlaceholderPage route="#/invite/:code" />} />
+            <Route path="/invite/:code" element={<InvitePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

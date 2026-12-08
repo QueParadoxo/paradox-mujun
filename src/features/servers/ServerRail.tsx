@@ -1,17 +1,26 @@
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { ShieldMark } from '../../components/ShieldMark';
-import { firstTextChannelId, servers } from '../../mocks/data';
+import type { ServerSummary } from './serverModel';
 import './ServerRail.css';
 
 interface Props {
   /** `null` = Início / DMs. */
   activeServerId: string | null;
+  /** `undefined` enquanto carrega. */
+  servers: ServerSummary[] | undefined;
   homeUnread: number;
   onNavigate?: () => void;
+  onAddServer: () => void;
 }
 
-export function ServerRail({ activeServerId, homeUnread, onNavigate }: Props) {
+export function ServerRail({
+  activeServerId,
+  servers,
+  homeUnread,
+  onNavigate,
+  onAddServer,
+}: Props) {
   const homeActive = activeServerId === null;
 
   return (
@@ -34,39 +43,30 @@ export function ServerRail({ activeServerId, homeUnread, onNavigate }: Props) {
 
       <div className="rail-sep" role="separator" />
 
-      <ul className="rail-list">
-        {servers.map((server) => {
+      <ul className="rail-list" aria-busy={servers === undefined || undefined}>
+        {servers === undefined &&
+          [0, 1].map((i) => (
+            <li key={i}>
+              <span className="server-pill is-skeleton" aria-hidden="true" />
+            </li>
+          ))}
+        {servers?.map((server) => {
           const active = server.id === activeServerId;
-          const channelId = firstTextChannelId(server) ?? '';
-          const classes = [
-            'server-pill',
-            active ? 'is-active' : '',
-            !active && server.unread ? 'is-unread' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
-          const extra = [
-            server.mentions ? `${server.mentions} menções` : '',
-            server.unread ? 'mensagens não lidas' : '',
-          ]
-            .filter(Boolean)
-            .join(', ');
           return (
             <li key={server.id}>
               <Link
-                to={`/channels/${server.id}/${channelId}`}
-                className={classes}
-                aria-label={extra ? `${server.name}, ${extra}` : server.name}
+                to={`/channels/${server.id}`}
+                className={active ? 'server-pill is-active' : 'server-pill'}
+                aria-label={server.name}
                 aria-current={active ? 'page' : undefined}
                 title={server.name}
                 onClick={onNavigate}
               >
-                {server.initials}
-                {server.mentions ? (
-                  <span className="count-badge rail-badge" aria-hidden="true">
-                    {server.mentions}
-                  </span>
-                ) : null}
+                {server.iconUrl ? (
+                  <img className="server-icon" src={server.iconUrl} alt="" draggable={false} />
+                ) : (
+                  <span className="server-initials">{server.initials}</span>
+                )}
               </Link>
             </li>
           );
@@ -76,8 +76,9 @@ export function ServerRail({ activeServerId, homeUnread, onNavigate }: Props) {
       <button
         type="button"
         className="server-pill is-add"
-        aria-label="Criar servidor"
-        title="Criar servidor (Lote 1)"
+        aria-label="Adicionar servidor: criar ou entrar com convite"
+        title="Criar servidor ou entrar com convite"
+        onClick={onAddServer}
       >
         <Plus size={20} aria-hidden="true" />
       </button>

@@ -1,28 +1,40 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
-import { useAuth } from '../features/auth/useAuth';
+import { useAuth, useUserId } from '../features/auth/useAuth';
 import { ChannelSidebar } from '../features/channels/ChannelSidebar';
 import { DmSidebar } from '../features/dms/DmSidebar';
 import { FriendsView } from '../features/friends/FriendsView';
 import { ChatArea } from '../features/messages/ChatArea';
 import { UserPanel } from '../features/profile/UserPanel';
+import { HomeWelcome, ServerCenterState } from '../features/servers/HomeWelcome';
 import { MemberList } from '../features/servers/MemberList';
 import { ServerRail } from '../features/servers/ServerRail';
-import type { SettingsSection } from '../features/settings/settingsSections';
-import { NARROW_QUERY, useMediaQuery } from '../lib/useMediaQuery';
+import { AddServerModal } from '../features/servers/ServerModals';
+import { firstTextChannel } from '../features/servers/serverModel';
 import {
-  directConversations,
-  firstTextChannelId,
-  friends,
-  getServer,
-  getUser,
-} from '../mocks/data';
+  useMyServers,
+  useServerMembers,
+  useServerPermissions,
+  useServerStructure,
+} from '../features/servers/useServers';
+import type { SettingsSection } from '../features/settings/settingsSections';
+import { messageOf } from '../lib/errors';
+import { NARROW_QUERY, useMediaQuery } from '../lib/useMediaQuery';
+import { CURRENT_USER_ID, directConversations, friends, getUser } from '../mocks/data';
+import type { Role } from '../types/domain';
 import './AppShell.css';
 
 const SettingsOverlay = lazy(() => import('../features/settings/SettingsOverlay'));
 
 const MEMBERS_PANEL_ID = 'members-panel';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled])';
+const OWNER_ROLE: Role = {
+  id: 'owner',
+  name: 'Dono',
+  groupLabel: 'Dono',
+  tone: 'owner',
+  position: 1,
+};
 
 /**
  * Casca de 4 colunas: servidores | canais/DMs | chat | membros.
@@ -31,15 +43,23 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled])';
 export default function AppShell() {
   const { serverId, channelId, dmId } = useParams();
   const { signOut } = useAuth();
+  const userId = useUserId();
   const isNarrow = useMediaQuery(NARROW_QUERY);
   const [navOpen, setNavOpen] = useState(false);
   const [membersDesktop, setMembersDesktop] = useState(true);
   const [membersMobile, setMembersMobile] = useState(false);
   const [settings, setSettings] = useState<SettingsSection | null>(null);
+  const [addServer, setAddServer] = useState<'create' | 'join' | null>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
 
-  const server = serverId ? getServer(serverId) : undefined;
+  const servers = useMyServers();
+  const server = serverId ? servers.data?.find((s) => s.id === serverId) : undefined;
+  const structure = useServerStructure(server?.id);
+  const members = useServerMembers(server?.id, server?.ownerId);
+  const permissions = useServerPermissions(server?.id);
+
+  const serverPending = Boolean(serverId) && servers.isPending;
   const navVisible = isNarrow && navOpen;
   const membersVisible = server ? (isNarrow ? membersMobile : membersDesktop) : false;
   const drawerOpen = navVisible || (isNarrow && membersVisible);
@@ -49,11 +69,11 @@ export default function AppShell() {
     setMembersMobile(false);
   }, []);
 
-  // Esc fecha as gavetas (Configurações tratam o próprio Esc).
+  // Esc fecha as gavetas (Configurações e modais tratam o próprio Esc).
   useEffect(() => {
     if (!drawerOpen || settings) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       closeDrawers();
       document.querySelector<HTMLElement>('.chat-nav-btn')?.focus();
     };
@@ -69,17 +89,17 @@ export default function AppShell() {
     if (isNarrow && membersMobile) rightRef.current?.focus();
   }, [isNarrow, membersMobile]);
 
-  if (serverId && !server) return <Navigate to="/channels/@me" replace />;
+  // Servidor que não existe (ou do qual o usuário saiu): volta para o Início.
+  if (serverId && servers.isSuccess && !server) return <Navigate to="/channels/@me" replace />;
 
-  let textChannel;
-  if (server) {
-    textChannel = server.categories
-      .flatMap((c) => c.channels)
-      .find((c) => c.id === channelId && c.type === 'text');
-    if (!textChannel) {
-      const first = firstTextChannelId(server);
-      return <Navigate to={first ? `/channels/${server.id}/${first}` : '/channels/@me'} replace />;
-    }
+  const textChannel =
+    server && structure.data
+      ? structure.data.channels.find((c) => c.id === channelId && c.type === 'text')
+      : undefined;
+  if (server && structure.data && !textChannel) {
+    const first = firstTextChannel(structure.data);
+    if (first) return <Navigate to={`/channels/${server.id}/${first.id}`} replace />;
+    if (channelId) return <Navigate to={`/channels/${server.id}`} replace />;
   }
 
   const conversation = dmId ? directConversations.find((d) => d.id === dmId) : undefined;
@@ -91,22 +111,23 @@ export default function AppShell() {
   const onNavigate = isNarrow ? closeDrawers : undefined;
   const openNav = isNarrow ? () => setNavOpen(true) : undefined;
   const userPanel = <UserPanel onOpenSettings={(section) => setSettings(section)} />;
+  const isOwner = Boolean(server && userId && server.ownerId === userId);
 
-  const roleOf = (userId: string) => {
-    if (!server) return undefined;
-    const member = server.members.find((m) => m.userId === userId);
-    return server.roles.find((r) => r.id === member?.roleId);
+  // Mensagens ainda são locais (Lote 1B-2): o "eu" dos mocks é o usuário logado.
+  const roleOf = (authorId: string) => {
+    const id = authorId === CURRENT_USER_ID ? userId : authorId;
+    return server && id === server.ownerId ? OWNER_ROLE : undefined;
   };
 
   let center;
-  if (server && textChannel?.type === 'text') {
+  if (server && textChannel) {
     center = (
       <ChatArea
         key={`${server.id}/${textChannel.id}`}
         conversationKey={`${server.id}/${textChannel.id}`}
         kind="channel"
         title={textChannel.name}
-        topic={textChannel.topic}
+        topic={textChannel.topic || undefined}
         roleOf={roleOf}
         onOpenNav={openNav}
         members={{
@@ -115,6 +136,16 @@ export default function AppShell() {
           onToggle: () => (isNarrow ? setMembersMobile((v) => !v) : setMembersDesktop((v) => !v)),
         }}
       />
+    );
+  } else if (server || serverPending) {
+    const message = structure.isError
+      ? messageOf(structure.error)
+      : structure.data
+        ? 'Este servidor ainda não tem canais de texto.' +
+          (permissions.can('MANAGE_CHANNELS') ? ' Crie um pelo menu do servidor.' : '')
+        : 'Carregando canais…';
+    center = (
+      <ServerCenterState title={server?.name ?? 'Servidor'} message={message} onOpenNav={openNav} />
     );
   } else if (conversation) {
     const user = getUser(conversation.userId);
@@ -128,8 +159,50 @@ export default function AppShell() {
         onOpenNav={openNav}
       />
     );
+  } else if (servers.isSuccess && servers.data.length === 0) {
+    center = (
+      <HomeWelcome
+        onOpenNav={openNav}
+        onCreate={() => setAddServer('create')}
+        onJoin={() => setAddServer('join')}
+      />
+    );
   } else {
     center = <FriendsView onOpenNav={openNav} />;
+  }
+
+  let sidebar;
+  if (server) {
+    sidebar = (
+      <ChannelSidebar
+        server={server}
+        structure={structure.data}
+        structureError={structure.isError ? messageOf(structure.error) : null}
+        activeChannelId={textChannel?.id ?? null}
+        isOwner={isOwner}
+        can={permissions.can}
+        onNavigate={onNavigate}
+        footer={userPanel}
+      />
+    );
+  } else if (serverPending) {
+    sidebar = (
+      <aside className="sidebar" aria-label="Canais" aria-busy="true">
+        <div className="sidebar-header" />
+        <div className="channel-list">
+          <p className="sidebar-note">Carregando servidor…</p>
+        </div>
+        {userPanel}
+      </aside>
+    );
+  } else {
+    sidebar = (
+      <DmSidebar
+        activeConversationId={conversation?.id ?? null}
+        onNavigate={onNavigate}
+        footer={userPanel}
+      />
+    );
   }
 
   return (
@@ -140,24 +213,13 @@ export default function AppShell() {
         inert={isNarrow && !navOpen}
       >
         <ServerRail
-          activeServerId={server?.id ?? null}
+          activeServerId={serverId ?? null}
+          servers={servers.data}
           homeUnread={homeUnread}
           onNavigate={onNavigate}
+          onAddServer={() => setAddServer('create')}
         />
-        {server && textChannel ? (
-          <ChannelSidebar
-            server={server}
-            activeChannelId={textChannel.id}
-            onNavigate={onNavigate}
-            footer={userPanel}
-          />
-        ) : (
-          <DmSidebar
-            activeConversationId={conversation?.id ?? null}
-            onNavigate={onNavigate}
-            footer={userPanel}
-          />
-        )}
+        {sidebar}
       </div>
 
       {center}
@@ -169,11 +231,25 @@ export default function AppShell() {
           className={membersVisible ? 'right-drawer is-open' : 'right-drawer'}
           inert={isNarrow && !membersMobile}
         >
-          <MemberList server={server} id={MEMBERS_PANEL_ID} />
+          <MemberList
+            id={MEMBERS_PANEL_ID}
+            members={members.data}
+            error={members.isError ? messageOf(members.error) : null}
+          />
         </div>
       )}
 
       {drawerOpen && <div className="drawer-backdrop" aria-hidden="true" onClick={closeDrawers} />}
+
+      {addServer && (
+        <AddServerModal
+          initialMode={addServer}
+          onClose={() => {
+            setAddServer(null);
+            if (isNarrow) closeDrawers();
+          }}
+        />
+      )}
 
       {settings && (
         <Suspense fallback={<div className="settings-loading" aria-busy="true" />}>

@@ -132,6 +132,12 @@ export function friendlyDataError(error: unknown): string {
       return 'Algum valor está fora do formato aceito. Confira os campos.';
     case 'PGRST116':
       return 'Item não encontrado.';
+    case 'P0001': {
+      // RAISE EXCEPTION das nossas funções SQL: a mensagem já está em português.
+      const original = str(e.message).trim();
+      if (original) return original;
+      break;
+    }
   }
   if (message.includes('row-level security') || message.includes('unauthorized')) {
     return 'Você não tem permissão para fazer isso.';

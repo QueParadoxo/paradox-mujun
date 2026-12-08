@@ -1,8 +1,8 @@
 /**
- * Dados FICTÍCIOS para o Lote 0B (só visual). Nada aqui vem do Supabase.
- * No Lote 1 estes dados são trocados por consultas reais.
+ * Dados FICTÍCIOS que ainda restam (DMs e amigos até o Lote 2, prévia de Aparência).
+ * Servidores, canais e membros já vêm do Supabase (Lote 1B-1).
  */
-import type { DirectConversation, Friend, Message, Role, Server, User } from '../types/domain';
+import type { DirectConversation, Friend, Message, Role, User } from '../types/domain';
 
 export const CURRENT_USER_ID = 'u-me';
 
@@ -93,7 +93,8 @@ export const currentProfile = {
   cardColor: '#7C3AED',
 };
 
-const defaultRoles: Role[] = [
+/** Cargos fictícios da prévia em Configurações > Aparência. */
+export const previewRoles: Role[] = [
   { id: 'r-owner', name: 'Dono', groupLabel: 'Dono', tone: 'owner', position: 3 },
   {
     id: 'r-mod',
@@ -104,133 +105,6 @@ const defaultRoles: Role[] = [
     position: 2,
   },
   { id: 'r-member', name: '@everyone', groupLabel: 'Membros', position: 0 },
-];
-
-export const servers: Server[] = [
-  {
-    id: 'laboratorio',
-    name: 'Laboratório Mujun',
-    initials: 'LM',
-    categories: [
-      {
-        id: 'c-texto',
-        name: 'Canais de Texto',
-        channels: [
-          {
-            id: 'geral',
-            type: 'text',
-            name: 'geral',
-            topic: 'Espaço principal do Paradox Mujun',
-          },
-          { id: 'arquitetura', type: 'text', name: 'arquitetura', unread: true },
-          { id: 'avisos', type: 'text', name: 'avisos', unread: true, mentions: 1 },
-          { id: 'off-topic', type: 'text', name: 'off-topic' },
-        ],
-      },
-      {
-        id: 'c-voz',
-        name: 'Canais de Voz',
-        channels: [
-          {
-            id: 'voz-geral',
-            type: 'voice',
-            name: 'Geral',
-            elapsed: '12:04',
-            participants: [
-              { userId: 'u-renata', speaking: true },
-              { userId: 'u-lucas', muted: true },
-            ],
-          },
-          { id: 'sala-foco', type: 'voice', name: 'Sala de Foco', participants: [] },
-        ],
-      },
-    ],
-    roles: defaultRoles,
-    members: [
-      { userId: 'u-me', roleId: 'r-owner' },
-      { userId: 'u-renata', roleId: 'r-mod' },
-      { userId: 'u-lucas', roleId: 'r-member' },
-      { userId: 'u-ana', roleId: 'r-member' },
-      { userId: 'u-bruno', roleId: 'r-member' },
-      { userId: 'u-carla', roleId: 'r-member' },
-      { userId: 'u-matheus', roleId: 'r-member' },
-      { userId: 'u-diego', roleId: 'r-member' },
-    ],
-  },
-  {
-    id: 'clube-dev',
-    name: 'Clube de Dev',
-    initials: 'CD',
-    unread: true,
-    categories: [
-      {
-        id: 'c-info',
-        name: 'Informações',
-        channels: [
-          { id: 'regras', type: 'text', name: 'regras', topic: 'Leia antes de postar' },
-          { id: 'anuncios', type: 'text', name: 'anúncios', unread: true },
-        ],
-      },
-      {
-        id: 'c-conversa',
-        name: 'Conversa',
-        channels: [
-          { id: 'geral', type: 'text', name: 'geral', topic: 'Papo livre sobre código' },
-          { id: 'front-end', type: 'text', name: 'front-end' },
-          { id: 'back-end', type: 'text', name: 'back-end' },
-        ],
-      },
-      {
-        id: 'c-voz',
-        name: 'Canais de Voz',
-        channels: [{ id: 'pair', type: 'voice', name: 'Pair programming', participants: [] }],
-      },
-    ],
-    roles: defaultRoles,
-    members: [
-      { userId: 'u-ana', roleId: 'r-owner' },
-      { userId: 'u-bruno', roleId: 'r-mod' },
-      { userId: 'u-me', roleId: 'r-member' },
-      { userId: 'u-julia', roleId: 'r-member' },
-      { userId: 'u-diego', roleId: 'r-member' },
-    ],
-  },
-  {
-    id: 'noite-jogos',
-    name: 'Noite de Jogos',
-    initials: 'NJ',
-    mentions: 3,
-    categories: [
-      {
-        id: 'c-texto',
-        name: 'Canais de Texto',
-        channels: [
-          { id: 'geral', type: 'text', name: 'geral', topic: 'Quem joga hoje?', mentions: 3 },
-          { id: 'sugestoes', type: 'text', name: 'sugestões' },
-        ],
-      },
-      {
-        id: 'c-voz',
-        name: 'Canais de Voz',
-        channels: [
-          {
-            id: 'lobby',
-            type: 'voice',
-            name: 'Lobby',
-            elapsed: '47:31',
-            participants: [{ userId: 'u-julia', speaking: true }, { userId: 'u-carla' }],
-          },
-        ],
-      },
-    ],
-    roles: defaultRoles,
-    members: [
-      { userId: 'u-julia', roleId: 'r-owner' },
-      { userId: 'u-me', roleId: 'r-member' },
-      { userId: 'u-carla', roleId: 'r-member' },
-      { userId: 'u-lucas', roleId: 'r-member' },
-    ],
-  },
 ];
 
 /** Data fictícia relativa a hoje (dias atrás, hora, minuto), em ISO. */
@@ -250,166 +124,8 @@ function at(daysAgo: number, hour: number, minute: number): string {
   return d.toISOString();
 }
 
-/** Mensagens por canal. Chave: `serverId/channelId` ou `dm/conversationId`. */
+/** Mensagens fictícias das DMs (Lote 2). Chave: `dm/conversationId`. */
 export const messagesByChannel: Record<string, Message[]> = {
-  'laboratorio/geral': [
-    {
-      id: 'm1',
-      authorId: 'u-ana',
-      createdAt: at(1, 21, 40),
-      content: [{ type: 'text', text: 'Subi a primeira versão do esqueleto no GitHub Pages 🚀' }],
-    },
-    {
-      id: 'm2',
-      authorId: 'u-ana',
-      createdAt: at(1, 21, 41),
-      content: [
-        { type: 'text', text: 'O deploy roda sozinho a cada push na ' },
-        { type: 'code', text: 'main' },
-        { type: 'text', text: '.' },
-      ],
-    },
-    {
-      id: 'm3',
-      authorId: 'u-bruno',
-      createdAt: at(1, 21, 55),
-      content: [{ type: 'text', text: 'Show! Amanhã testo no celular.' }],
-      reactions: [{ emoji: '👍', label: 'joinha', count: 2, mine: false }],
-    },
-    {
-      id: 'm4',
-      authorId: 'u-renata',
-      createdAt: at(0, 14, 18),
-      content: [
-        { type: 'text', text: 'O destaque padrão agora é o ' },
-        { type: 'bold', text: 'Violeta Mujun' },
-        { type: 'text', text: ' ' },
-        { type: 'code', text: '#7C3AED' },
-        {
-          type: 'text',
-          text: ' — funde perfeitamente com o painel roxo→fúcsia no canto inferior esquerdo.',
-        },
-      ],
-      reactions: [
-        { emoji: '🛡️', label: 'escudo', count: 3, mine: true },
-        { emoji: '🔥', label: 'fogo', count: 2, mine: false },
-      ],
-    },
-    {
-      id: 'm5',
-      authorId: 'u-me',
-      createdAt: at(0, 14, 20),
-      replyTo: {
-        authorId: 'u-renata',
-        excerpt: 'O destaque padrão agora é o Violeta Mujun #7C3AED...',
-      },
-      content: [
-        { type: 'text', text: 'Show ' },
-        { type: 'mention', userId: 'u-renata' },
-        { type: 'text', text: '! Clique na engrenagem ' },
-        { type: 'bold', text: '⚙' },
-        { type: 'text', text: ' do painel do usuário para abrir as ' },
-        { type: 'bold', text: 'Configurações' },
-        { type: 'text', text: '. E olha o spoiler: ' },
-        { type: 'spoiler', text: 'ParadoxBoost (矛) + Paradox Mujun (盾) = 矛盾' },
-        { type: 'text', text: '.' },
-      ],
-    },
-    {
-      id: 'm6',
-      authorId: 'u-me',
-      createdAt: at(0, 14, 21),
-      content: [{ type: 'text', text: 'Mensagens seguidas do mesmo autor ficam agrupadas.' }],
-    },
-    {
-      id: 'm7',
-      authorId: 'u-lucas',
-      createdAt: at(0, 14, 22),
-      content: [
-        { type: 'text', text: 'Clique também no ícone ' },
-        { type: 'code', text: '盾' },
-        { type: 'text', text: ' no topo esquerdo para ir para ' },
-        { type: 'bold', text: 'DMs / Amigos' },
-        { type: 'text', text: '. O tema é aplicado assim:' },
-      ],
-    },
-    {
-      id: 'm8',
-      authorId: 'u-lucas',
-      createdAt: at(0, 14, 23),
-      content: [
-        {
-          type: 'codeblock',
-          language: 'ts',
-          code: "const { tokens } = resolveAccentTokens('#7C3AED', 'dark');\nroot.style.setProperty('--accent', tokens.accent);",
-        },
-      ],
-    },
-  ],
-  'laboratorio/arquitetura': [
-    {
-      id: 'a1',
-      authorId: 'u-renata',
-      createdAt: at(0, 10, 5),
-      content: [
-        { type: 'text', text: 'Proposta de pastas por funcionalidade: ' },
-        { type: 'code', text: 'src/features/*' },
-        { type: 'text', text: '. Comentários?' },
-      ],
-    },
-    {
-      id: 'a2',
-      authorId: 'u-ana',
-      createdAt: at(0, 10, 12),
-      content: [
-        {
-          type: 'codeblock',
-          language: 'text',
-          code: 'src/\n  app/\n  components/\n  features/\n    auth/  channels/  messages/  settings/\n  lib/\n  mocks/',
-        },
-      ],
-      reactions: [{ emoji: '✅', label: 'aprovado', count: 4, mine: false }],
-    },
-  ],
-  'laboratorio/avisos': [
-    {
-      id: 'v1',
-      authorId: 'u-renata',
-      createdAt: at(0, 9, 0),
-      content: [
-        { type: 'mention', userId: 'u-me' },
-        {
-          type: 'text',
-          text: ' o Lote 0B (visual da Proposta D) está liberado para revisão!',
-        },
-      ],
-    },
-  ],
-  'clube-dev/geral': [
-    {
-      id: 'c1',
-      authorId: 'u-bruno',
-      createdAt: at(0, 11, 30),
-      content: [{ type: 'text', text: 'Alguém usando React 19 com HashRouter? Funcionou bem?' }],
-    },
-    {
-      id: 'c2',
-      authorId: 'u-julia',
-      createdAt: at(0, 11, 34),
-      content: [{ type: 'text', text: 'Uso sim, perfeito para GitHub Pages.' }],
-    },
-  ],
-  'noite-jogos/geral': [
-    {
-      id: 'n1',
-      authorId: 'u-julia',
-      createdAt: at(0, 19, 2),
-      content: [
-        { type: 'mention', userId: 'u-me' },
-        { type: 'text', text: ' bora hoje às 21h? Lobby já aberto.' },
-      ],
-    },
-  ],
   'dm/dm-renata': [
     {
       id: 'd1',
@@ -436,7 +152,6 @@ export const messagesByChannel: Record<string, Message[]> = {
 
 /** Canal com alguém digitando (indicador fictício). */
 export const typingByChannel: Record<string, string[]> = {
-  'laboratorio/geral': ['u-renata'],
   'dm/dm-renata': ['u-renata'],
 };
 
@@ -488,18 +203,6 @@ export function getUser(id: string): User {
   const user = users[id];
   if (!user) throw new Error(`[mocks] Usuário desconhecido: ${id}`);
   return user;
-}
-
-export function getServer(id: string | undefined): Server | undefined {
-  return servers.find((s) => s.id === id);
-}
-
-export function firstTextChannelId(server: Server): string | undefined {
-  for (const category of server.categories) {
-    const channel = category.channels.find((c) => c.type === 'text');
-    if (channel) return channel.id;
-  }
-  return undefined;
 }
 
 export const STATUS_LABEL: Record<User['status'], string> = {

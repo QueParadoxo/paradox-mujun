@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { ACCENT_PRESETS, MIN_TEXT_RATIO, normalizeHex, type ThemeMode } from '../../../lib/theme';
-import { appearancePreviewMessages, servers } from '../../../mocks/data';
+import { appearancePreviewMessages, previewRoles } from '../../../mocks/data';
 import { MessageItem } from '../../messages/MessageItem';
 import '../../messages/ChatArea.css';
 import { useThemeSettings } from '../useThemeSettings';
@@ -23,7 +23,7 @@ export default function AppearanceSection() {
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const hexValue = hexDraft ?? source;
   const hexInvalid = hexDraft !== null && normalizeHex(hexDraft) === null;
-  const roles = servers[0]?.roles ?? [];
+  const roles = previewRoles;
 
   const commitHex = () => {
     if (hexDraft === null) return;

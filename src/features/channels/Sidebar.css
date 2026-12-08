@@ -170,8 +170,80 @@
   color: var(--text-primary);
 }
 
+.section-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+/* Menu da categoria: ancorado à direita do botão pequeno */
+.section-tools .dropdown-menu {
+  left: auto;
+  right: 0;
+  width: 210px;
+}
+
+.sidebar-note {
+  padding: 4px 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  list-style: none;
+}
+.sidebar-note.is-inline {
+  font-size: 12px;
+  font-style: italic;
+}
+
 .item-list {
   list-style: none;
+}
+
+/* Linha do canal: link + botão de editar (aparece no hover/foco) */
+.ch-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ch-row > .ch-item {
+  flex: 1;
+  min-width: 0;
+}
+.ch-edit {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: var(--radius-tag);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+.ch-row:hover .ch-edit,
+.ch-row.is-active .ch-edit,
+.ch-edit:focus-visible {
+  opacity: 1;
+}
+.ch-edit:hover {
+  color: var(--text-primary);
+}
+@media (hover: none) {
+  .ch-edit {
+    opacity: 1;
+  }
+}
+.ch-row:has(.ch-edit) > .ch-item {
+  padding-right: 32px;
+}
+.ch-item.is-voice {
+  cursor: default;
 }
 
 .ch-item {
@@ -224,37 +296,6 @@
 }
 .ch-item .count-badge {
   margin-left: auto;
-}
-.ch-elapsed {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--success);
-  font-family: var(--font-mono);
-}
-
-.voice-users {
-  list-style: none;
-  padding-left: 26px;
-  margin: 4px 0 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.voice-user {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--text-secondary);
-}
-.voice-user .avatar.is-speaking {
-  box-shadow:
-    0 0 0 2px var(--success),
-    0 0 0 4px var(--success-soft);
-}
-.voice-user .muted-icon {
-  margin-left: auto;
-  color: var(--danger);
 }
 
 /* Itens de DM */

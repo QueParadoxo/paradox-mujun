@@ -60,19 +60,40 @@ export function buildUserImagePath(userId: string, fileName: string, uuid: strin
   return `users/${userId.toLowerCase()}/${uuid.toLowerCase()}-${sanitizeFileName(fileName)}`;
 }
 
+/** Monta `servers/{serverId}/{uuid}-{nome}` (escrita liberada para quem tem MANAGE_SERVER). */
+export function buildServerImagePath(serverId: string, fileName: string, uuid: string): string {
+  if (!UUID_RE.test(serverId)) throw new Error('serverId inválido para o caminho do Storage.');
+  if (!UUID_RE.test(uuid)) throw new Error('uuid inválido para o caminho do Storage.');
+  return `servers/${serverId.toLowerCase()}/${uuid.toLowerCase()}-${sanitizeFileName(fileName)}`;
+}
+
+function avatarsPathFromPublicUrl(url: string | null, scope: string, ownerId: string) {
+  if (!url) return null;
+  const marker = `/storage/v1/object/public/${AVATARS_BUCKET}/`;
+  const i = url.indexOf(marker);
+  if (i < 0) return null;
+  let path: string;
+  try {
+    path = decodeURIComponent(url.slice(i + marker.length).split('?')[0] ?? '');
+  } catch {
+    return null;
+  }
+  const parts = path.split('/');
+  if (parts.length !== 3 || parts[0] !== scope || parts[1] !== ownerId.toLowerCase()) return null;
+  return path;
+}
+
 /**
  * Extrai o caminho do objeto a partir da URL pública do bucket "avatars",
  * só se ele estiver na pasta do próprio usuário (para apagar a imagem antiga).
  */
 export function userImagePathFromPublicUrl(url: string | null, userId: string): string | null {
-  if (!url) return null;
-  const marker = `/storage/v1/object/public/${AVATARS_BUCKET}/`;
-  const i = url.indexOf(marker);
-  if (i < 0) return null;
-  const path = decodeURIComponent(url.slice(i + marker.length).split('?')[0] ?? '');
-  const parts = path.split('/');
-  if (parts.length !== 3 || parts[0] !== 'users' || parts[1] !== userId.toLowerCase()) return null;
-  return path;
+  return avatarsPathFromPublicUrl(url, 'users', userId);
+}
+
+/** Igual ao anterior, para o ícone na pasta do servidor. */
+export function serverImagePathFromPublicUrl(url: string | null, serverId: string): string | null {
+  return avatarsPathFromPublicUrl(url, 'servers', serverId);
 }
 
 export interface ImageLimits {

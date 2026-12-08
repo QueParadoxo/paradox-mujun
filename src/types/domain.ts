@@ -1,4 +1,7 @@
-/** Tipos de domínio da interface. No Lote 1 passam a vir do Supabase. */
+/**
+ * Tipos de domínio da interface. Servidores, canais e membros reais ficam em
+ * features/servers/serverModel.ts; o resto ainda serve aos dados fictícios.
+ */
 
 export type PresenceStatus = 'online' | 'idle' | 'dnd' | 'offline';
 
@@ -27,54 +30,6 @@ export interface Role {
   /** Badge curto ao lado do nome nas mensagens (ex.: MOD). */
   badge?: string;
   position: number;
-}
-
-export interface Member {
-  userId: string;
-  roleId: string;
-}
-
-export interface TextChannel {
-  id: string;
-  type: 'text';
-  name: string;
-  topic?: string;
-  unread?: boolean;
-  mentions?: number;
-}
-
-export interface VoiceParticipant {
-  userId: string;
-  speaking?: boolean;
-  muted?: boolean;
-}
-
-export interface VoiceChannel {
-  id: string;
-  type: 'voice';
-  name: string;
-  participants: VoiceParticipant[];
-  /** Duração exibida da chamada ativa (ex.: 12:04). */
-  elapsed?: string;
-}
-
-export type Channel = TextChannel | VoiceChannel;
-
-export interface ChannelCategory {
-  id: string;
-  name: string;
-  channels: Channel[];
-}
-
-export interface Server {
-  id: string;
-  name: string;
-  initials: string;
-  unread?: boolean;
-  mentions?: number;
-  categories: ChannelCategory[];
-  roles: Role[];
-  members: Member[];
 }
 
 /** Conteúdo de mensagem já estruturado (o parser seguro de Markdown entra no Lote 4). */

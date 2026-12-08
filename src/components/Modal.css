@@ -1,0 +1,186 @@
+/* Diálogo modal compartilhado. Só tokens. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--bg-backdrop);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-box {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-modal);
+  box-shadow: var(--shadow-lg);
+  padding: 20px 22px 22px;
+}
+.modal-box.modal-md {
+  width: min(520px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+.modal-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.modal-actions .btn {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.modal-actions .spacer {
+  margin-right: auto;
+}
+
+.modal-notice {
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--text-primary);
+  margin-top: 12px;
+}
+.modal-notice.is-info {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Seletor de ícone (servidor) */
+.icon-picker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.icon-preview {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-server);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.icon-picker-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.icon-picker-actions .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Escolha de tipo de canal */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: none;
+  margin-bottom: 14px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13.5px;
+}
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+.choice input {
+  accent-color: var(--accent);
+}
+.choice small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Link de convite */
+.invite-link-row {
+  display: flex;
+  gap: 8px;
+}
+.invite-link-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.invite-link-row .btn {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.modal-link {
+  border: none;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  padding: 0;
+}
+.modal-link:hover {
+  text-decoration: underline;
+}
+.modal-switch {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}

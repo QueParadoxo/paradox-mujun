@@ -52,6 +52,98 @@ export type UserSettingsInsert = {
   sounds_muted?: boolean;
 };
 
+export type DbChannelType = 'text' | 'voice';
+export type DbNotificationLevel = 'all' | 'mentions' | 'none';
+
+export type ServerRow = {
+  id: string;
+  name: string;
+  icon_url: string | null;
+  banner_url: string | null;
+  owner_id: string;
+  default_notifications: DbNotificationLevel;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Criação só pela RPC create_server_with_defaults; o app só edita nome e ícone. */
+export type ServerUpdate = Partial<Pick<ServerRow, 'name' | 'icon_url'>>;
+
+export type ServerMemberRow = {
+  server_id: string;
+  user_id: string;
+  nickname: string | null;
+  timed_out_until: string | null;
+  joined_at: string;
+};
+
+export type CategoryRow = {
+  id: string;
+  server_id: string;
+  name: string;
+  position: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CategoryInsert = {
+  server_id: string;
+  name: string;
+  position?: number;
+};
+
+export type ChannelRow = {
+  id: string;
+  server_id: string;
+  category_id: string | null;
+  name: string;
+  type: DbChannelType;
+  topic: string;
+  position: number;
+  slowmode_seconds: number;
+  is_private: boolean;
+  last_message_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ChannelInsert = {
+  id?: string;
+  server_id: string;
+  category_id?: string | null;
+  name: string;
+  type?: DbChannelType;
+  topic?: string;
+  position?: number;
+};
+
+export type ChannelUpdate = Partial<
+  Pick<ChannelRow, 'name' | 'topic' | 'category_id' | 'position'>
+>;
+
+export type InviteRow = {
+  code: string;
+  server_id: string;
+  channel_id: string | null;
+  creator_id: string;
+  max_uses: number | null;
+  uses_count: number;
+  expires_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+};
+
+export type InvitePreviewRow = {
+  code: string;
+  server_id: string | null;
+  server_name: string | null;
+  icon_url: string | null;
+  member_count: number;
+  channel_id: string | null;
+  is_valid: boolean;
+  reason: string | null;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -67,6 +159,36 @@ export type Database = {
         Update: Partial<UserSettingsInsert>;
         Relationships: [];
       };
+      servers: {
+        Row: ServerRow;
+        Insert: never;
+        Update: ServerUpdate;
+        Relationships: [];
+      };
+      server_members: {
+        Row: ServerMemberRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      categories: {
+        Row: CategoryRow;
+        Insert: CategoryInsert;
+        Update: Partial<Pick<CategoryRow, 'name' | 'position'>>;
+        Relationships: [];
+      };
+      channels: {
+        Row: ChannelRow;
+        Insert: ChannelInsert;
+        Update: ChannelUpdate;
+        Relationships: [];
+      };
+      invites: {
+        Row: InviteRow;
+        Insert: never;
+        Update: Partial<Pick<InviteRow, 'revoked_at'>>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -74,9 +196,40 @@ export type Database = {
         Args: { p_username: string };
         Returns: boolean;
       };
+      compute_server_permissions: {
+        Args: { p_server_id: string; p_user_id: string };
+        Returns: number;
+      };
+      create_server_with_defaults: {
+        Args: { p_name: string; p_icon_url?: string | null };
+        Returns: {
+          server_id: string;
+          everyone_role_id: string;
+          text_channel_id: string;
+          voice_channel_id: string;
+        }[];
+      };
+      create_invite: {
+        Args: {
+          p_server_id: string;
+          p_channel_id?: string | null;
+          p_expires_in_hours?: number | null;
+          p_max_uses?: number | null;
+        };
+        Returns: InviteRow;
+      };
+      get_invite_preview: {
+        Args: { p_code: string };
+        Returns: InvitePreviewRow[];
+      };
+      join_server_by_invite: {
+        Args: { p_code: string };
+        Returns: { server_id: string; channel_id: string | null; already_member: boolean }[];
+      };
     };
     Enums: {
       user_status: DbUserStatus;
+      channel_type: DbChannelType;
     };
     CompositeTypes: { [_ in never]: never };
   };

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildServerImagePath,
   buildUserImagePath,
   isAllowedImageType,
   sanitizeFileName,
+  serverImagePathFromPublicUrl,
   userImagePathFromPublicUrl,
   withExtension,
 } from './storage';
@@ -50,6 +52,24 @@ describe('userImagePathFromPublicUrl', () => {
     expect(userImagePathFromPublicUrl(base + other, USER)).toBeNull();
     expect(userImagePathFromPublicUrl('https://outro.site/a.png', USER)).toBeNull();
     expect(userImagePathFromPublicUrl(null, USER)).toBeNull();
+  });
+});
+
+describe('ícone do servidor', () => {
+  const base = 'https://exemplo.supabase.co/storage/v1/object/public/avatars/';
+
+  it('monta servers/{serverId}/{uuid}-{nome} com 3 partes', () => {
+    const path = buildServerImagePath(USER, 'Ícone Novo.png', UUID);
+    expect(path).toBe(`servers/${USER}/${UUID}-icone-novo.png`);
+    expect(path.split('/')).toHaveLength(3);
+    expect(() => buildServerImagePath('x', 'a.png', UUID)).toThrow();
+  });
+
+  it('só devolve caminho da pasta do mesmo servidor', () => {
+    const own = `servers/${USER}/${UUID}-icon.webp`;
+    expect(serverImagePathFromPublicUrl(base + own, USER)).toBe(own);
+    expect(serverImagePathFromPublicUrl(base + `users/${USER}/${UUID}-a.webp`, USER)).toBeNull();
+    expect(serverImagePathFromPublicUrl(base + `servers/${UUID}/${UUID}-a.webp`, USER)).toBeNull();
   });
 });
 

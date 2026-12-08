@@ -87,6 +87,14 @@
 .member-name.role-mod {
   color: var(--role-mod);
 }
+.owner-crown {
+  color: var(--role-owner);
+}
+.member-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: 0 8px;
+}
 .member-sub {
   font-size: 11px;
   color: var(--text-muted);

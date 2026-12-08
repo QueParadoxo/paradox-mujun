@@ -27,4 +27,11 @@ describe('mensagens de erro amigáveis', () => {
     expect(friendlyDataError({ code: '42501' })).toMatch(/permissão/);
     expect(friendlyDataError({ code: '23505' })).toMatch(/já existente/);
   });
+
+  it('repassa a mensagem das nossas funções SQL (RAISE EXCEPTION)', () => {
+    expect(friendlyDataError({ code: 'P0001', message: 'Este convite expirou.' })).toBe(
+      'Este convite expirou.',
+    );
+    expect(friendlyDataError({ code: 'P0001', message: '' })).toMatch(/Algo deu errado/);
+  });
 });
