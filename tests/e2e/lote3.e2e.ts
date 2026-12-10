@@ -1,0 +1,376 @@
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
+
+type Login = { email: string; password: string };
+const app = 'http://127.0.0.1:4179/paradox-mujun/';
+const serverName = `E2E Lote 3 ${new Date().toISOString().replace(/[:.]/g, '-')}`;
+let contextA: BrowserContext;
+let contextB: BrowserContext;
+let a: Page;
+let b: Page;
+let memberA = '';
+let memberB = '';
+let inviteHash = '';
+let serverUrl = '';
+let created = false;
+let currentStage = '';
+const scenarios: { title: string; run: () => Promise<void> }[] = [];
+function scenario(title: string, run: () => Promise<void>) {
+  scenarios.push({ title, run });
+}
+
+function credentials(): [Login, Login] {
+  const path = process.env.E2E_CREDENTIALS_FILE || join(homedir(), 'Desktop', 'contas-teste.txt');
+  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  const emails = lines
+    .filter((line) => /^\s*e-?mail\s*[:=]/i.test(line))
+    .map((line) => line.replace(/^\s*e-?mail\s*[:=]\s*/i, '').trim());
+  const passwords = lines
+    .filter((line) => /^\s*senha\s*[:=]/i.test(line))
+    .map((line) => line.replace(/^\s*senha\s*[:=]\s*/i, '').trim());
+  if (
+    emails.length !== 2 ||
+    passwords.length !== 2 ||
+    !emails[0] ||
+    !emails[1] ||
+    !passwords[0] ||
+    !passwords[1]
+  )
+    throw new Error('Credenciais de teste não encontradas ou em formato inesperado.');
+  return [
+    { email: emails[0], password: passwords[0] },
+    { email: emails[1], password: passwords[1] },
+  ];
+}
+
+async function stage(name: string, work: () => Promise<void>) {
+  currentStage = name;
+  try {
+    await work();
+  } catch {
+    throw new Error(`ETAPA: ${currentStage}`);
+  }
+}
+
+async function signIn(page: Page, login: Login, account: string) {
+  await stage(`acesso ${account} abrir login`, async () => {
+    await page.goto(`${app}#/login`);
+  });
+  await stage(`acesso ${account} preencher email`, async () => {
+    await page.getByLabel('E-mail').fill(login.email);
+  });
+  await stage(`acesso ${account} preencher senha`, async () => {
+    await page.getByLabel('Senha').fill(login.password);
+  });
+  await stage(`acesso ${account} enviar login`, async () => {
+    const button = page.getByRole('button', { name: 'Entrar no Paradox Mujun' });
+    try {
+      await button.click({ timeout: 10000 });
+    } catch {
+      const exists = await button.count();
+      const disabled = exists > 0 ? await button.first().isDisabled() : false;
+      process.stdout.write(
+        `ACESSO ${account}: botão ${exists ? (disabled ? 'desativado' : 'presente') : 'ausente'}.\n`,
+      );
+      throw new Error('Envio indisponível.');
+    }
+  });
+  currentStage = `acesso ${account} confirmar login`;
+  try {
+    await expect(page.getByRole('navigation', { name: 'Servidores' })).toBeVisible({
+      timeout: 30000,
+    });
+  } catch {
+    const alert =
+      (
+        await page
+          .getByRole('alert')
+          .first()
+          .textContent({ timeout: 1000 })
+          .catch(() => '')
+      )?.toLowerCase() ?? '';
+    const reason = alert.includes('incorret')
+      ? 'credenciais recusadas'
+      : alert.includes('conex')
+        ? 'falha de conexão'
+        : alert
+          ? 'erro exibido no login'
+          : 'login sem resposta';
+    process.stdout.write(`ACESSO ${account}: ${reason}.\n`);
+    throw new Error('Acesso não concluído.');
+  }
+}
+
+async function settings(section: 'Cargos' | 'Membros' | 'Banimentos') {
+  const dialog = a.getByRole('dialog', { name: `Configurações de ${serverName}` });
+  if (!(await dialog.isVisible())) {
+    await a.getByRole('button', { name: 'Configurações do servidor' }).first().click();
+    await expect(dialog).toBeVisible();
+  }
+  await dialog.getByRole('button', { name: section, exact: true }).click();
+  return dialog;
+}
+
+async function closeSettings() {
+  const close = a.getByRole('button', { name: 'Fechar configurações', exact: true });
+  if (await close.isVisible()) await close.click();
+}
+
+async function memberCard() {
+  const dialog = await settings('Membros');
+  await dialog.getByLabel('Buscar membros').fill(memberB);
+  const card = dialog
+    .locator('section.settings-card')
+    .filter({ has: a.getByText(memberB, { exact: true }) });
+  await expect(card).toBeVisible();
+  return card;
+}
+
+async function joinInvite() {
+  await b.goto(`${app}${inviteHash}`);
+  await b.getByRole('button', { name: 'Entrar no servidor' }).click();
+  await expect(b.getByRole('link', { name: serverName, exact: true })).toBeVisible({
+    timeout: 30000,
+  });
+}
+
+test.beforeAll(async ({ browser }) => {
+  test.setTimeout(120000);
+  let logins: [Login, Login];
+  await stage('ler contas de teste', async () => {
+    logins = credentials();
+    contextA = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      recordVideo: undefined,
+    });
+    contextB = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      recordVideo: undefined,
+    });
+    a = await contextA.newPage();
+    b = await contextB.newPage();
+    a.on('dialog', (dialog) => void dialog.accept());
+  });
+  await stage('autenticar conta A', () => signIn(a, logins[0], 'A'));
+  await stage('autenticar conta B', () => signIn(b, logins[1], 'B'));
+  await stage('criar servidor', async () => {
+    memberA = (await a.locator('.user-card-glow .user-name').textContent())?.trim() ?? '';
+    memberB = (await b.locator('.user-card-glow .user-name').textContent())?.trim() ?? '';
+    if (!memberA || !memberB || memberA === memberB) throw new Error('Perfis não identificados.');
+    await a
+      .getByRole('button', { name: 'Adicionar servidor: criar ou entrar com convite' })
+      .click();
+    const dialog = a.getByRole('dialog', { name: 'Criar servidor' });
+    await dialog.getByLabel('Nome do servidor').fill(serverName);
+    await dialog.getByRole('button', { name: 'Criar servidor', exact: true }).click();
+    created = true;
+    await expect(a.getByRole('link', { name: serverName, exact: true })).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(a).toHaveURL(/#\/channels\//);
+    serverUrl = a.url();
+  });
+  await stage('criar convite e entrar', async () => {
+    await a.getByRole('button', { name: 'Convidar pessoas', exact: true }).first().click();
+    const dialog = a.getByRole('dialog', { name: `Convidar pessoas para ${serverName}` });
+    await dialog.getByRole('button', { name: 'Gerar link' }).click();
+    await expect(dialog.getByLabel('Link do convite')).not.toBeEmpty();
+    inviteHash = new URL(await dialog.getByLabel('Link do convite').inputValue()).hash;
+    await dialog.getByRole('button', { name: 'Fechar' }).click();
+    await joinInvite();
+  });
+});
+
+test.afterAll(async () => {
+  test.setTimeout(90000);
+  if (created && a) {
+    try {
+      await a.goto(serverUrl || `${app}#/channels/@me`);
+      if (!serverUrl)
+        await a.getByRole('link', { name: serverName, exact: true }).click({ timeout: 30000 });
+      await a.getByRole('button', { name: `Menu do servidor ${serverName}` }).click();
+      await a.getByRole('menuitem', { name: 'Excluir servidor' }).click();
+      const dialog = a.getByRole('dialog', { name: `Excluir ${serverName}` });
+      await dialog.getByLabel(/Para confirmar/).fill(serverName);
+      await dialog.getByRole('button', { name: 'Excluir servidor' }).click();
+      await expect(a.getByRole('link', { name: serverName, exact: true })).toHaveCount(0, {
+        timeout: 30000,
+      });
+      process.stdout.write('LIMPEZA: servidor temporário excluído.\n');
+    } catch {
+      process.stdout.write(
+        `LIMPEZA FALHOU: servidor temporário ${serverName} pode precisar de exclusão manual.\n`,
+      );
+      throw new Error('ETAPA: limpeza do servidor');
+    } finally {
+      await contextB?.close();
+      await contextA?.close();
+    }
+  } else {
+    await contextB?.close();
+    await contextA?.close();
+  }
+});
+
+scenario('1. Cargo e grupo ao vivo', async () => {
+  await stage('criar cargo', async () => {
+    const dialog = await settings('Cargos');
+    await dialog.getByRole('button', { name: 'Criar cargo' }).click();
+    await dialog.getByRole('button', { name: 'Novo cargo', exact: true }).click();
+    const editor = dialog.locator('form.server-role-editor');
+    await editor.getByLabel('Nome', { exact: true }).fill('Moderador');
+    await editor.getByLabel('Cor', { exact: true }).fill('#2ecc71');
+    await editor.getByLabel('Mostrar separado na lista de membros').check();
+    await editor.getByRole('button', { name: 'Salvar' }).click();
+    await expect(dialog.getByRole('button', { name: 'Moderador', exact: true })).toBeVisible();
+  });
+  await stage('atribuir cargo', async () => {
+    const card = await memberCard();
+    await card.locator('summary').filter({ hasText: 'Cargos' }).click();
+    await card.getByLabel('Moderador').check();
+    await expect(card.getByLabel('Moderador')).toBeChecked();
+  });
+  await stage('grupo ao vivo', async () => {
+    await expect(
+      b.getByRole('region', { name: /^Moderador/ }).getByText(memberB, { exact: true }),
+    ).toBeVisible({ timeout: 25000 });
+  });
+});
+
+scenario('2. Permissão para apagar mensagens', async () => {
+  await stage('conceder gerenciar mensagens', async () => {
+    const dialog = await settings('Cargos');
+    await dialog.getByRole('button', { name: 'Moderador', exact: true }).click();
+    const editor = dialog.locator('form.server-role-editor');
+    await editor.getByLabel(/Gerenciar mensagens/).check();
+    await editor.getByRole('button', { name: 'Salvar' }).click();
+    await closeSettings();
+  });
+  await stage('enviar e apagar mensagem', async () => {
+    const message = `Mensagem E2E ${Date.now()}`;
+    await a.locator('.composer input').fill(message);
+    await a.getByRole('button', { name: 'Enviar mensagem' }).click();
+    const row = b.locator('article.msg').filter({ hasText: message });
+    await expect(row).toBeVisible({ timeout: 25000 });
+    await expect(row.getByRole('button', { name: 'Apagar' })).toBeVisible({ timeout: 25000 });
+    await row.getByRole('button', { name: 'Apagar' }).click();
+    await expect(a.locator('article.msg').filter({ hasText: message })).toHaveCount(0, {
+      timeout: 25000,
+    });
+  });
+});
+
+scenario('3. Canal privado', async () => {
+  await stage('criar canal secreto', async () => {
+    await closeSettings();
+    await a.getByRole('button', { name: `Menu do servidor ${serverName}` }).click();
+    await a.getByRole('menuitem', { name: 'Criar canal' }).click();
+    const dialog = a.getByRole('dialog', { name: 'Criar canal' });
+    await dialog.getByLabel('Nome do canal').fill('secreto');
+    await dialog.getByRole('button', { name: 'Criar canal' }).click();
+    await expect(a.getByRole('link', { name: 'secreto', exact: true })).toBeVisible();
+    await b.reload();
+    await expect(b.getByRole('link', { name: 'secreto', exact: true })).toBeVisible({
+      timeout: 25000,
+    });
+  });
+  await stage('restringir canal', async () => {
+    await a.getByRole('button', { name: 'Editar canal secreto' }).click();
+    const dialog = a.getByRole('dialog', { name: 'Editar #secreto' });
+    await dialog.getByRole('tab', { name: 'Permissões' }).click();
+    await dialog.getByRole('button', { name: 'Canal privado' }).click();
+    await expect(dialog.getByRole('button', { name: '@everyone' })).toBeVisible();
+    await expect(b.getByRole('link', { name: 'secreto', exact: true })).toHaveCount(0, {
+      timeout: 30000,
+    });
+  });
+});
+
+scenario('4. Castigo e remoção', async () => {
+  await stage('aplicar castigo', async () => {
+    await a.keyboard.press('Escape');
+    const card = await memberCard();
+    await card.getByLabel('Castigo').selectOption('1');
+    try {
+      await expect(b.locator('[aria-label="Membro em castigo"]').first()).toBeVisible({
+        timeout: 25000,
+      });
+      await expect(b.locator('.composer input')).toBeDisabled({ timeout: 25000 });
+    } finally {
+      await card.getByLabel('Castigo').selectOption('remove');
+    }
+    await expect(b.locator('.composer input')).toBeEnabled({ timeout: 25000 });
+    const message = `Retorno E2E ${Date.now()}`;
+    await b.locator('.composer input').fill(message);
+    await b.getByRole('button', { name: 'Enviar mensagem' }).click();
+    await expect(b.locator('article.msg').filter({ hasText: message })).toBeVisible();
+  });
+});
+
+scenario('5. Hierarquia', async () => {
+  await stage('remover cargo de B', async () => {
+    const card = await memberCard();
+    const summary = card.locator('summary').filter({ hasText: 'Cargos' });
+    if (!(await card.getByLabel('Moderador').isVisible())) await summary.click();
+    await card.getByLabel('Moderador').uncheck();
+    await expect(card.getByLabel('Moderador')).not.toBeChecked();
+  });
+  await stage('verificar hierarquia', async () => {
+    await b.getByRole('button', { name: `Abrir perfil de ${memberA}` }).click();
+    const profile = b.getByRole('dialog', { name: `Perfil de ${memberA}` });
+    await expect(profile).toBeVisible();
+    await expect(profile.getByText('Cargos', { exact: true })).toHaveCount(0);
+    await expect(profile.getByText('Castigo', { exact: false })).toHaveCount(0);
+    await expect(profile.getByRole('button', { name: /Expulsar|Banir/ })).toHaveCount(0);
+    await profile.getByRole('button', { name: 'Fechar' }).click();
+  });
+});
+
+scenario('6. Expulsão e retorno pelo convite', async () => {
+  await stage('expulsar membro', async () => {
+    const card = await memberCard();
+    await card.getByRole('button', { name: 'Expulsar' }).click();
+    await expect(b.getByRole('link', { name: serverName, exact: true })).toHaveCount(0, {
+      timeout: 40000,
+    });
+  });
+  await stage('retornar apos expulsao', joinInvite);
+});
+
+scenario('7. Banimento e desbanimento', async () => {
+  await stage('banir membro', async () => {
+    const card = await memberCard();
+    await card.getByRole('button', { name: 'Banir' }).click();
+    await expect(b.getByRole('link', { name: serverName, exact: true })).toHaveCount(0, {
+      timeout: 40000,
+    });
+    await b.goto(`${app}${inviteHash}`);
+    await expect(b.getByRole('alert')).toContainText(/banid/i, { timeout: 25000 });
+    await expect(b.getByRole('button', { name: 'Entrar no servidor' })).toHaveCount(0);
+  });
+  await stage('desbanir e retornar', async () => {
+    const dialog = await settings('Banimentos');
+    const ban = dialog.locator('section.settings-card').filter({ hasText: memberB });
+    await ban.getByRole('button', { name: 'Desbanir' }).click();
+    await expect(ban).toHaveCount(0);
+    await joinInvite();
+  });
+});
+
+test('Sete cenários do Lote 3', async () => {
+  test.setTimeout(600000);
+  let failures = 0;
+  for (const [index, item] of scenarios.entries()) {
+    try {
+      await item.run();
+      process.stdout.write(`CENARIO ${index + 1}: PASSOU ${item.title}\n`);
+    } catch {
+      failures += 1;
+      process.stdout.write(`CENARIO ${index + 1}: FALHOU ${item.title} | etapa: ${currentStage}\n`);
+    }
+  }
+  if (failures) throw new Error('Um ou mais cenários falharam. Consulte as etapas acima.');
+});

@@ -26,3 +26,7 @@ Thumbs.db
 
 # Levantamento local
 docs/levantamento.md
+
+# Saídas locais do Playwright
+test-results/
+playwright-report/
