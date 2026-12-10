@@ -14,7 +14,6 @@ let b: Page;
 let memberA = '';
 let memberB = '';
 let inviteHash = '';
-let serverUrl = '';
 let created = false;
 let currentStage = '';
 const scenarios: { title: string; run: () => Promise<void> }[] = [];
@@ -30,7 +29,7 @@ function credentials(): [Login, Login] {
     .map((line) => line.replace(/^\s*e-?mail\s*[:=]\s*/i, '').trim());
   const passwords = lines
     .filter((line) => /^\s*senha\s*[:=]/i.test(line))
-    .map((line) => line.replace(/^\s*senha\s*[:=]\s*/i, '').trim());
+    .map((line) => line.replace(/^\s*senha\s*[:=]\s*/i, '').replace(/\s*\([^)]*\).*$/, '').trim());
   if (
     emails.length !== 2 ||
     passwords.length !== 2 ||
@@ -167,19 +166,23 @@ test.beforeAll(async ({ browser }) => {
     await dialog.getByLabel('Nome do servidor').fill(serverName);
     await dialog.getByRole('button', { name: 'Criar servidor', exact: true }).click();
     created = true;
+    process.stdout.write(`LIMPEZA: servidor criado ${serverName}.\n`);
     await expect(a.getByRole('link', { name: serverName, exact: true })).toBeVisible({
       timeout: 30000,
     });
     await expect(a).toHaveURL(/#\/channels\//);
-    serverUrl = a.url();
   });
   await stage('criar convite e entrar', async () => {
+    currentStage = 'abrir convite';
     await a.getByRole('button', { name: 'Convidar pessoas', exact: true }).first().click();
     const dialog = a.getByRole('dialog', { name: `Convidar pessoas para ${serverName}` });
+    currentStage = 'gerar convite';
     await dialog.getByRole('button', { name: 'Gerar link' }).click();
     await expect(dialog.getByLabel('Link do convite')).not.toBeEmpty();
     inviteHash = new URL(await dialog.getByLabel('Link do convite').inputValue()).hash;
-    await dialog.getByRole('button', { name: 'Fechar' }).click();
+    currentStage = 'fechar convite';
+    await dialog.getByRole('button', { name: 'Fechar', exact: true }).last().click();
+    currentStage = 'entrar com convite';
     await joinInvite();
   });
 });
@@ -188,12 +191,15 @@ test.afterAll(async () => {
   test.setTimeout(90000);
   if (created && a) {
     try {
-      await a.goto(serverUrl || `${app}#/channels/@me`);
-      if (!serverUrl)
-        await a.getByRole('link', { name: serverName, exact: true }).click({ timeout: 30000 });
+      currentStage = 'limpeza abrir servidor';
+      await a.goto(`${app}#/channels/@me`);
+      await a.getByRole('link', { name: serverName, exact: true }).click({ timeout: 30000 });
+      currentStage = 'limpeza abrir menu';
       await a.getByRole('button', { name: `Menu do servidor ${serverName}` }).click();
+      currentStage = 'limpeza selecionar exclusao';
       await a.getByRole('menuitem', { name: 'Excluir servidor' }).click();
       const dialog = a.getByRole('dialog', { name: `Excluir ${serverName}` });
+      currentStage = 'limpeza confirmar';
       await dialog.getByLabel(/Para confirmar/).fill(serverName);
       await dialog.getByRole('button', { name: 'Excluir servidor' }).click();
       await expect(a.getByRole('link', { name: serverName, exact: true })).toHaveCount(0, {
@@ -202,7 +208,7 @@ test.afterAll(async () => {
       process.stdout.write('LIMPEZA: servidor temporário excluído.\n');
     } catch {
       process.stdout.write(
-        `LIMPEZA FALHOU: servidor temporário ${serverName} pode precisar de exclusão manual.\n`,
+        `LIMPEZA FALHOU: servidor temporário ${serverName} pode precisar de exclusão manual. Etapa: ${currentStage}.\n`,
       );
       throw new Error('ETAPA: limpeza do servidor');
     } finally {

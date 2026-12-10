@@ -9,6 +9,7 @@ export default defineConfig({
   expect: { timeout: 15000 },
   reporter: [['./tests/e2e/safe-reporter.cjs']],
   use: {
+    actionTimeout: 10000,
     baseURL: 'http://127.0.0.1:4179/paradox-mujun/',
     browserName: 'chromium',
     headless: true,
