@@ -1,6 +1,6 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 
@@ -16,6 +16,9 @@ let memberB = '';
 let inviteHash = '';
 let created = false;
 let currentStage = '';
+let diagnosticsReady = false;
+let diagnosticScenario = 0;
+const diagnosticDir = process.env.E2E_DIAGNOSTIC ? mkdtempSync(join(tmpdir(), 'minicord-e2e-')) : '';
 const scenarios: { title: string; run: () => Promise<void> }[] = [];
 function scenario(title: string, run: () => Promise<void>) {
   scenarios.push({ title, run });
@@ -49,8 +52,22 @@ async function stage(name: string, work: () => Promise<void>) {
   currentStage = name;
   try {
     await work();
-  } catch {
-    throw new Error(`ETAPA: ${currentStage}`);
+  } catch (error) {
+    if (diagnosticDir && diagnosticsReady) {
+      for (const [name, page] of [['a', a], ['b', b]] as const) {
+        if (!page || page.url().includes('#/login')) continue;
+        await page.screenshot({ path: join(diagnosticDir, `${diagnosticScenario}-${name}.png`), mask: [page.locator('input[type="password"]')] }).catch(() => undefined);
+        const content = await page.content().catch(() => '');
+        const summary = content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+          .replace(/\svalue=(?:"[^"]*"|'[^']*')/gi, ' value="[REMOVIDO]"')
+          .replace(/<textarea\b([^>]*)>[\s\S]*?<\/textarea>/gi, '<textarea$1>[REMOVIDO]</textarea>');
+        writeFileSync(join(diagnosticDir, `${diagnosticScenario}-${name}.html`), summary);
+      }
+      writeFileSync(join(diagnosticDir, `${diagnosticScenario}-etapa.txt`), `${currentStage}\n${error instanceof Error ? error.message : ''}`);
+      process.stdout.write(`CENARIO ${diagnosticScenario}: diagnostico em ${diagnosticDir}\n`);
+    }
+    throw new Error(`ETAPA: ${currentStage}`, { cause: error });
   }
 }
 
@@ -129,7 +146,9 @@ async function memberCard() {
 }
 
 async function joinInvite() {
-  await b.goto(`${app}${inviteHash}`);
+  const url = `${app}${inviteHash}`;
+  if (b.url() === url) await b.reload();
+  else await b.goto(url);
   await b.getByRole('button', { name: 'Entrar no servidor' }).click();
   await expect(b.getByRole('link', { name: serverName, exact: true })).toBeVisible({
     timeout: 30000,
@@ -156,6 +175,9 @@ test.beforeAll(async ({ browser }) => {
   await stage('autenticar conta A', () => signIn(a, logins[0], 'A'));
   await stage('autenticar conta B', () => signIn(b, logins[1], 'B'));
   await stage('criar servidor', async () => {
+    for (const page of [a, b]) {
+      await expect(page.locator('.user-card-glow .user-name')).not.toHaveText(/^(Carregando…|\s*)$/);
+    }
     memberA = (await a.locator('.user-card-glow .user-name').textContent())?.trim() ?? '';
     memberB = (await b.locator('.user-card-glow .user-name').textContent())?.trim() ?? '';
     if (!memberA || !memberB || memberA === memberB) throw new Error('Perfis não identificados.');
@@ -184,6 +206,7 @@ test.beforeAll(async ({ browser }) => {
     await dialog.getByRole('button', { name: 'Fechar', exact: true }).last().click();
     currentStage = 'entrar com convite';
     await joinInvite();
+    diagnosticsReady = true;
   });
 });
 
@@ -236,7 +259,7 @@ scenario('1. Cargo e grupo ao vivo', async () => {
   await stage('atribuir cargo', async () => {
     const card = await memberCard();
     await card.locator('summary').filter({ hasText: 'Cargos' }).click();
-    await card.getByLabel('Moderador').check();
+    await card.getByLabel('Moderador').click();
     await expect(card.getByLabel('Moderador')).toBeChecked();
   });
   await stage('grupo ao vivo', async () => {
@@ -289,6 +312,8 @@ scenario('3. Canal privado', async () => {
     await dialog.getByRole('tab', { name: 'Permissões' }).click();
     await dialog.getByRole('button', { name: 'Canal privado' }).click();
     await expect(dialog.getByRole('button', { name: '@everyone' })).toBeVisible();
+    await dialog.getByRole('button', { name: '@everyone' }).click();
+    await expect(dialog.getByRole('group', { name: 'Ver canais' }).getByRole('button', { name: 'Negar' })).toHaveAttribute('aria-pressed', 'true');
     await expect(b.getByRole('link', { name: 'secreto', exact: true })).toHaveCount(0, {
       timeout: 30000,
     });
@@ -321,7 +346,7 @@ scenario('5. Hierarquia', async () => {
     const card = await memberCard();
     const summary = card.locator('summary').filter({ hasText: 'Cargos' });
     if (!(await card.getByLabel('Moderador').isVisible())) await summary.click();
-    await card.getByLabel('Moderador').uncheck();
+    if (await card.getByLabel('Moderador').isChecked()) await card.getByLabel('Moderador').click();
     await expect(card.getByLabel('Moderador')).not.toBeChecked();
   });
   await stage('verificar hierarquia', async () => {
@@ -370,12 +395,17 @@ test('Sete cenários do Lote 3', async () => {
   test.setTimeout(600000);
   let failures = 0;
   for (const [index, item] of scenarios.entries()) {
+    if (process.env.E2E_ONLY && Number(process.env.E2E_ONLY) !== index + 1) continue;
+    diagnosticScenario = index + 1;
     try {
       await item.run();
       process.stdout.write(`CENARIO ${index + 1}: PASSOU ${item.title}\n`);
     } catch {
       failures += 1;
       process.stdout.write(`CENARIO ${index + 1}: FALHOU ${item.title} | etapa: ${currentStage}\n`);
+    } finally {
+      const editor = a.getByRole('dialog', { name: 'Editar #secreto' });
+      if (await editor.isVisible()) await editor.getByRole('button', { name: 'Fechar', exact: true }).first().click();
     }
   }
   if (failures) throw new Error('Um ou mais cenários falharam. Consulte as etapas acima.');
