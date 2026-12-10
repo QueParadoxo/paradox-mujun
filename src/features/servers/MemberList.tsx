@@ -11,9 +11,13 @@ import type { PresenceStatus } from '../../types/domain';
 import { groupMembers } from './memberGroups';
 import { roleStyle } from '../messages/mentionColors';
 import { useThemeSettings } from '../settings/useThemeSettings';
-import { Crown } from 'lucide-react';
+import { Clock, Crown } from 'lucide-react';
 import { Avatar } from '../../components/Avatar';
 import { memberDisplayRole, type ServerMember } from './serverModel';
+import type { ServerSummary } from './serverModel';
+import type { PermissionName } from '../../lib/permissions';
+import { ProfileMemberControls } from './ServerSettings';
+import { useTimedOut } from './useTimedOut';
 import './MemberList.css';
 
 interface Props {
@@ -22,6 +26,8 @@ interface Props {
   members: ServerMember[] | undefined;
   error: string | null;
   online: Record<string, PresenceStatus>;
+  server: ServerSummary;
+  can: (name: PermissionName) => boolean;
 }
 
 const STATUS_LABEL: Record<PresenceStatus, string> = {
@@ -31,7 +37,12 @@ const STATUS_LABEL: Record<PresenceStatus, string> = {
   offline: 'Offline',
 };
 
-export function MemberList({ id, members, error, online }: Props) {
+function TimeoutIcon({ until }: { until: string | null }) {
+  const timedOut = useTimedOut(until);
+  return timedOut ? <Clock size={13} aria-label="Membro em castigo" /> : null;
+}
+
+export function MemberList({ id, members, error, online, server, can }: Props) {
   const { themeMode } = useThemeSettings();
   const [selected, setSelected] = useState<User | null>(null);
   const [profileError, setProfileError] = useState('');
@@ -82,6 +93,11 @@ export function MemberList({ id, members, error, online }: Props) {
                     <li
                       key={user.id}
                       className={group.offline ? 'member-row is-offline' : 'member-row'}
+                      onContextMenu={(event) => {
+                        event.preventDefault();
+                        setSelected(user);
+                        setProfileError('');
+                      }}
                     >
                       <button
                         type="button"
@@ -97,6 +113,7 @@ export function MemberList({ id, members, error, online }: Props) {
                       <span className="member-text">
                         <span className="member-name-row" style={roleStyle(topRole, themeMode)}>
                           <span className="member-name">{user.displayName}</span>
+                          <TimeoutIcon until={member.timedOutUntil} />
                           {topRole?.badge && <span className="role-badge">{topRole.badge}</span>}
                           {isOwner && (
                             <Crown
@@ -124,7 +141,9 @@ export function MemberList({ id, members, error, online }: Props) {
           status={online[selected.id] ?? 'offline'}
           onClose={() => setSelected(null)}
           onMessage={() => void startDm(selected)}
-        />
+        >
+          <ProfileMemberControls server={server} memberId={selected.id} can={can} />
+        </ProfileCard>
       )}
     </aside>
   );

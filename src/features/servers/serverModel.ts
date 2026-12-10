@@ -20,6 +20,7 @@ export interface ServerChannel {
   type: DbChannelType;
   topic: string;
   position: number;
+  isPrivate: boolean;
 }
 
 export interface ServerCategory {
@@ -82,6 +83,7 @@ function toChannel(row: ChannelRow): ServerChannel {
     type: row.type,
     topic: row.topic,
     position: row.position,
+    isPrivate: row.is_private,
   };
 }
 

@@ -2,7 +2,13 @@
 import type { Role, User } from '../../types/domain';
 import type { ServerMember } from './serverModel';
 import { groupMembers } from './memberGroups';
-const role = (id: string, position: number): Role => ({ id, name: id, position, color: null });
+const role = (id: string, position: number): Role => ({
+  id,
+  name: id,
+  position,
+  color: null,
+  is_hoisted: true,
+});
 const member = (id: string, roles: Role[], isOwner = false): ServerMember => ({
   user: {
     id,
@@ -36,5 +42,11 @@ describe('grupos da lista de membros', () => {
       ['Offline', ['Desconectado']],
     ]);
     expect(groups.at(-1)?.offline).toBe(true);
+  });
+  it('reúne membros sem cargo separado em Online', () => {
+    const hidden = { ...role('Cargo', 2), is_hoisted: false };
+    expect(groupMembers([member('Pessoa', [hidden])], { Pessoa: 'online' })[0]?.label).toBe(
+      'Online',
+    );
   });
 });

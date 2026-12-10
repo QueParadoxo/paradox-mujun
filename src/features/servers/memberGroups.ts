@@ -27,14 +27,16 @@ export function groupMembers(
       owner.list.push(member);
       continue;
     }
-    const role = member.roles.reduce<(typeof member.roles)[number] | undefined>(
-      (top, item) => (!top || item.position > top.position ? item : top),
-      undefined,
-    );
+    const role = member.roles
+      .filter((item) => item.is_hoisted && !('is_everyone' in item && item.is_everyone))
+      .reduce<(typeof member.roles)[number] | undefined>(
+        (top, item) => (!top || item.position > top.position ? item : top),
+        undefined,
+      );
     const id = role?.id ?? 'no-role';
     const group = roleGroups.get(id) ?? {
       key: `role:${id}`,
-      label: role?.name ?? 'Membros',
+      label: role?.name ?? 'Online',
       list: [],
       position: role?.position ?? -1,
     };

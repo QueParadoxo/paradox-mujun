@@ -19,6 +19,7 @@ import {
   type ServerStructure,
 } from '../servers/serverModel';
 import { useServerInvalidation } from '../servers/useServers';
+import { ChannelOverrides } from './ChannelOverrides';
 import {
   CATEGORY_NAME_MAX,
   normalizeChannelName,
@@ -173,9 +174,11 @@ export function CreateChannelModal({
 
 export function EditChannelModal({
   channel,
+  ownerId,
   onClose,
 }: {
   channel: ServerChannel;
+  ownerId: string;
   onClose: () => void;
 }) {
   const invalidate = useServerInvalidation();
@@ -184,6 +187,7 @@ export function EditChannelModal({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'overview' | 'permissions'>('overview');
 
   const name = normalizeChannelName(rawName, channel.type);
   const dirty = name !== channel.name || topic.trim() !== channel.topic;
@@ -246,60 +250,82 @@ export function EditChannelModal({
 
   return (
     <Modal title={`Editar ${label}`} onClose={onClose} busy={busy}>
-      <form onSubmit={onSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="edit-channel-name">Nome do canal</label>
-          <input
-            id="edit-channel-name"
-            maxLength={80}
-            value={rawName}
-            onChange={(e) => {
-              setRawName(e.target.value);
-              setError(null);
-            }}
-            disabled={busy}
-          />
-          {channel.type === 'text' && rawName && name !== rawName && (
-            <p className="field-msg is-muted">Vai ficar assim: #{name || '…'}</p>
-          )}
-        </div>
-        {channel.type === 'text' && (
+      <div role="tablist" aria-label="Configurações do canal">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'overview'}
+          onClick={() => setTab('overview')}
+        >
+          Visão geral
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'permissions'}
+          onClick={() => setTab('permissions')}
+        >
+          Permissões
+        </button>
+      </div>
+      {tab === 'permissions' ? (
+        <ChannelOverrides channel={channel} ownerId={ownerId} />
+      ) : (
+        <form onSubmit={onSubmit} noValidate>
           <div className="field">
-            <label htmlFor="edit-channel-topic">Tópico</label>
-            <textarea
-              id="edit-channel-topic"
-              maxLength={TOPIC_MAX}
-              placeholder="Do que se fala neste canal?"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
+            <label htmlFor="edit-channel-name">Nome do canal</label>
+            <input
+              id="edit-channel-name"
+              maxLength={80}
+              value={rawName}
+              onChange={(e) => {
+                setRawName(e.target.value);
+                setError(null);
+              }}
               disabled={busy}
             />
-            <p className="field-msg is-muted">
-              {topic.length}/{TOPIC_MAX}
-            </p>
+            {channel.type === 'text' && rawName && name !== rawName && (
+              <p className="field-msg is-muted">Vai ficar assim: #{name || '…'}</p>
+            )}
           </div>
-        )}
-        <Notice error={error} />
-        <ModalActions>
-          <button
-            type="button"
-            className="btn btn-danger spacer"
-            onClick={() => {
-              setError(null);
-              setConfirmDelete(true);
-            }}
-            disabled={busy}
-          >
-            Excluir canal
-          </button>
-          <button type="button" className="btn" onClick={onClose} disabled={busy}>
-            Cancelar
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={busy || !dirty || !name}>
-            {busy ? 'Salvando…' : 'Salvar'}
-          </button>
-        </ModalActions>
-      </form>
+          {channel.type === 'text' && (
+            <div className="field">
+              <label htmlFor="edit-channel-topic">Tópico</label>
+              <textarea
+                id="edit-channel-topic"
+                maxLength={TOPIC_MAX}
+                placeholder="Do que se fala neste canal?"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                disabled={busy}
+              />
+              <p className="field-msg is-muted">
+                {topic.length}/{TOPIC_MAX}
+              </p>
+            </div>
+          )}
+          <Notice error={error} />
+          <ModalActions>
+            <button
+              type="button"
+              className="btn btn-danger spacer"
+              onClick={() => {
+                setError(null);
+                setConfirmDelete(true);
+              }}
+              disabled={busy}
+            >
+              Excluir canal
+            </button>
+            <button type="button" className="btn" onClick={onClose} disabled={busy}>
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={busy || !dirty || !name}>
+              {busy ? 'Salvando…' : 'Salvar'}
+            </button>
+          </ModalActions>
+        </form>
+      )}
     </Modal>
   );
 }

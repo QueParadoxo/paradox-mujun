@@ -188,6 +188,31 @@ export type DmParticipantRow = {
   joined_at: string;
 };
 
+export type RoleRow = {
+  id: string;
+  server_id: string;
+  name: string;
+  color: string | null;
+  position: number;
+  is_everyone: boolean;
+  is_hoisted: boolean;
+  permissions_bitmask: number;
+};
+export type BanRow = {
+  server_id: string;
+  user_id: string;
+  banned_by: string;
+  reason: string | null;
+  created_at: string;
+};
+export type OverrideRow = {
+  channel_id: string;
+  target_type: 'role' | 'member';
+  target_id: string;
+  allow_bitmask: number;
+  deny_bitmask: number;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -226,21 +251,17 @@ export type Database = {
         Relationships: [];
       };
       roles: {
-        Row: {
-          id: string;
-          server_id: string;
-          name: string;
-          color: string | null;
-          position: number;
-          is_everyone: boolean;
-        };
-        Insert: never;
-        Update: never;
+        Row: RoleRow;
+        Insert: Pick<RoleRow, 'server_id' | 'name' | 'position'> &
+          Partial<Omit<RoleRow, 'server_id' | 'name' | 'position'>>;
+        Update: Partial<
+          Pick<RoleRow, 'name' | 'color' | 'position' | 'is_hoisted' | 'permissions_bitmask'>
+        >;
         Relationships: [];
       };
       member_roles: {
         Row: { server_id: string; user_id: string; role_id: string };
-        Insert: never;
+        Insert: { server_id: string; user_id: string; role_id: string };
         Update: never;
         Relationships: [];
       };
@@ -248,6 +269,13 @@ export type Database = {
         Row: ServerMemberRow;
         Insert: never;
         Update: never;
+        Relationships: [];
+      };
+      bans: { Row: BanRow; Insert: never; Update: never; Relationships: [] };
+      channel_permission_overrides: {
+        Row: OverrideRow;
+        Insert: OverrideRow;
+        Update: Partial<Pick<OverrideRow, 'allow_bitmask' | 'deny_bitmask'>>;
         Relationships: [];
       };
       categories: {
@@ -271,6 +299,16 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      kick_member: { Args: { p_server_id: string; p_target_user_id: string }; Returns: undefined };
+      ban_member: {
+        Args: { p_server_id: string; p_target_user_id: string; p_reason?: string | null };
+        Returns: undefined;
+      };
+      unban_member: { Args: { p_server_id: string; p_target_user_id: string }; Returns: undefined };
+      timeout_member: {
+        Args: { p_server_id: string; p_target_user_id: string; p_duration_minutes: number | null };
+        Returns: string | null;
+      };
       has_channel_permission: {
         Args: { p_channel_id: string; p_user_id: string; p_required_bit: number };
         Returns: boolean;

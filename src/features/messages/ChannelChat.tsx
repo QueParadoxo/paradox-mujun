@@ -23,6 +23,7 @@ type Props = {
   canSend: boolean;
   canManage: boolean;
   blockReason?: string;
+  onAuthorContext?: (id: string) => void;
 };
 export function ChannelChat(props: Props) {
   const userId = useUserId() ?? '';
@@ -172,6 +173,7 @@ export function ChannelChat(props: Props) {
                   roles={props.roles}
                   viewerRoleIds={props.viewerRoleIds}
                   users={props.users}
+                  onAuthorContext={props.onAuthorContext}
                   role={props.roleOf?.(row.author_id)}
                   extra={
                     <>

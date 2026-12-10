@@ -18,6 +18,7 @@ interface Props {
   roles?: readonly Role[];
   viewerRoleIds?: readonly string[];
   users?: readonly User[];
+  onAuthorContext?: (id: string) => void;
 }
 
 export function MessageItem({
@@ -29,6 +30,7 @@ export function MessageItem({
   roles = [],
   viewerRoleIds = [],
   users,
+  onAuthorContext,
 }: Props) {
   const getUser = useUserLookup(users);
   const viewer = getUser(CURRENT_USER_ID);
@@ -49,6 +51,14 @@ export function MessageItem({
       id={`message-${message.id}`}
       className={classes}
       aria-label={`${author.displayName}, ${time}`}
+      onContextMenu={
+        onAuthorContext
+          ? (event) => {
+              event.preventDefault();
+              onAuthorContext(message.authorId);
+            }
+          : undefined
+      }
     >
       <div className="msg-gutter">
         {grouped ? (

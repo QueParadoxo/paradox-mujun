@@ -1,0 +1,51 @@
+.server-settings .server-role-layout {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 2fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.server-role-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.server-role-editor,
+.server-member-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+.server-role-editor fieldset {
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 0.75rem;
+}
+.server-permission {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+}
+.server-permission small {
+  display: block;
+}
+.server-color-presets {
+  display: flex;
+  gap: 0.5rem;
+}
+.server-color-presets button {
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+}
+.server-member-actions details label {
+  display: block;
+}
+@media (max-width: 700px) {
+  .server-settings .server-role-layout {
+    grid-template-columns: 1fr;
+  }
+  .server-settings.settings-overlay .settings-nav-wrap,
+  .server-settings.settings-overlay .settings-main-wrap {
+    display: block;
+  }
+}

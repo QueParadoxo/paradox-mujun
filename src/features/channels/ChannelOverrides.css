@@ -1,0 +1,42 @@
+.channel-overrides {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 65vh;
+  overflow: auto;
+}
+.channel-overrides-add,
+.channel-overrides-list {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.channel-overrides fieldset {
+  border: 1px solid var(--border);
+}
+.channel-override-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+.channel-override-row small {
+  display: block;
+}
+.channel-override-row button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.6rem;
+}
+.channel-override-row .override-deny[aria-pressed='true'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.channel-override-row .override-allow[aria-pressed='true'] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.channel-override-row .override-inherit[aria-pressed='true'] {
+  background: var(--border-strong);
+}

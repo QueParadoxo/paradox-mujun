@@ -201,7 +201,29 @@ export async function fetchServerStructure(serverId: string): Promise<ServerStru
   ]);
   if (cats.error) fail('categories.select', cats.error);
   if (chans.error) fail('channels.select', chans.error);
-  return buildStructure(cats.data, chans.data);
+  const everyone = await db
+    .from('roles')
+    .select('id')
+    .eq('server_id', serverId)
+    .eq('is_everyone', true)
+    .maybeSingle();
+  if (everyone.error) fail('roles.select(everyone)', everyone.error);
+  const ids = chans.data.map((c) => c.id);
+  if (!ids.length || !everyone.data) return buildStructure(cats.data, chans.data);
+  const overrides = await db
+    .from('channel_permission_overrides')
+    .select('channel_id, deny_bitmask')
+    .in('channel_id', ids)
+    .eq('target_type', 'role')
+    .eq('target_id', everyone.data.id);
+  if (overrides.error) fail('channel_permission_overrides.select(private)', overrides.error);
+  const privateIds = new Set(
+    overrides.data.filter((o) => (Number(o.deny_bitmask) & 1) !== 0).map((o) => o.channel_id),
+  );
+  return buildStructure(
+    cats.data,
+    chans.data.map((c) => ({ ...c, is_private: privateIds.has(c.id) })),
+  );
 }
 
 /**
@@ -296,7 +318,7 @@ export async function fetchServerMembers(
       ),
     db
       .from('roles')
-      .select('id, name, color, position, is_everyone')
+      .select('id, name, color, position, is_everyone, is_hoisted')
       .eq('server_id', serverId)
       .order('position', { ascending: false })
       .order('id'),

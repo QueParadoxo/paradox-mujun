@@ -26,6 +26,7 @@ export interface Role {
   /** Badge curto ao lado do nome nas mensagens (ex.: MOD). */
   badge?: string;
   position: number;
+  is_hoisted?: boolean;
 }
 
 /** Conteúdo de mensagem já estruturado (o parser seguro de Markdown entra no Lote 4). */

@@ -4,6 +4,7 @@ import {
   FolderPlus,
   Hash,
   LogOut,
+  Lock,
   Pencil,
   Plus,
   Settings,
@@ -15,12 +16,8 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { DropdownMenu, type MenuItem } from '../../components/DropdownMenu';
 import type { PermissionName } from '../../lib/permissions';
-import {
-  DeleteServerModal,
-  InviteModal,
-  LeaveServerModal,
-  ServerSettingsModal,
-} from '../servers/ServerModals';
+import { DeleteServerModal, InviteModal, LeaveServerModal } from '../servers/ServerModals';
+import { ServerSettings } from '../servers/ServerSettings';
 import type {
   ServerCategory,
   ServerChannel,
@@ -78,7 +75,13 @@ export function ChannelSidebar({
       onSelect: () => setDialog({ kind: 'invite' }),
     });
   }
-  if (canManageServer) {
+  const canOpenSettings =
+    canManageServer ||
+    can('MANAGE_ROLES') ||
+    can('KICK_MEMBERS') ||
+    can('BAN_MEMBERS') ||
+    can('MODERATE_MEMBERS');
+  if (canOpenSettings) {
     menuItems.push({
       id: 'settings',
       label: 'Configurações do servidor',
@@ -153,7 +156,7 @@ export function ChannelSidebar({
       </header>
 
       <div className="channel-list">
-        {(canInvite || canManageServer) && (
+        {(canInvite || canOpenSettings) && (
           <div className="quick-actions">
             {canInvite && (
               <button
@@ -165,7 +168,7 @@ export function ChannelSidebar({
                 <span>Convidar pessoas</span>
               </button>
             )}
-            {canManageServer && (
+            {canOpenSettings && (
               <button
                 type="button"
                 className="quick-btn"
@@ -260,7 +263,7 @@ export function ChannelSidebar({
       {footer}
 
       {dialog?.kind === 'invite' && <InviteModal server={server} onClose={close} />}
-      {dialog?.kind === 'settings' && <ServerSettingsModal server={server} onClose={close} />}
+      {dialog?.kind === 'settings' && <ServerSettings server={server} can={can} onClose={close} />}
       {dialog?.kind === 'leave' && (
         <LeaveServerModal
           server={server}
@@ -278,7 +281,7 @@ export function ChannelSidebar({
         />
       )}
       {dialog?.kind === 'editChannel' && (
-        <EditChannelModal channel={dialog.channel} onClose={close} />
+        <EditChannelModal channel={dialog.channel} ownerId={server.ownerId} onClose={close} />
       )}
       {dialog?.kind === 'category' && structure && (
         <CategoryModal
@@ -327,6 +330,7 @@ function ChannelItem({ channel, active, canManage, onNavigate, onEdit }: ItemPro
             <Volume2 size={16} aria-hidden="true" />
           </span>
           <span className="ch-name">{channel.name}</span>
+          {channel.isPrivate && <Lock size={13} aria-label="Canal privado" />}
         </span>
         {editButton}
       </div>
@@ -345,6 +349,7 @@ function ChannelItem({ channel, active, canManage, onNavigate, onEdit }: ItemPro
           <Hash size={16} aria-hidden="true" />
         </span>
         <span className="ch-name">{channel.name}</span>
+        {channel.isPrivate && <Lock size={13} aria-label="Canal privado" />}
       </Link>
       {editButton}
     </div>

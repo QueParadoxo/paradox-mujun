@@ -1,11 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth, useUserId } from '../features/auth/useAuth';
 import { useChannelPermissions } from '../features/channels/useChannelPermissions';
 import { ChannelSidebar } from '../features/channels/ChannelSidebar';
 import { DmSidebar } from '../features/dms/DmSidebar';
 import { useSocialData, useSocialPresence } from '../features/friends/useSocialData';
 import { splitFriends } from '../features/friends/socialModel';
+import { openDm } from '../features/friends/socialApi';
+import { socialKeys } from '../features/friends/useSocialData';
+import { ProfileCard } from '../features/profile/ProfileCard';
+import { ProfileMemberControls } from '../features/servers/ServerSettings';
 import { FriendsView } from '../features/friends/FriendsView';
 import { useTimedOut } from '../features/servers/useTimedOut';
 import { ChannelChat } from '../features/messages/ChannelChat';
@@ -20,6 +25,7 @@ import {
   useMyServers,
   useServerMembers,
   useServerPermissions,
+  useServerRealtime,
   useServerStructure,
 } from '../features/servers/useServers';
 import type { SettingsSection } from '../features/settings/settingsSections';
@@ -39,6 +45,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled])';
  */
 export default function AppShell() {
   const { serverId, channelId, dmId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
   const { signOut } = useAuth();
   const userId = useUserId();
   const isNarrow = useMediaQuery(NARROW_QUERY);
@@ -47,6 +56,9 @@ export default function AppShell() {
   const [membersMobile, setMembersMobile] = useState(false);
   const [settings, setSettings] = useState<SettingsSection | null>(null);
   const [addServer, setAddServer] = useState<'create' | 'join' | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState('');
+  const previousServer = useRef<{ id: string; name: string; userId: string } | null>(null);
   const leftRef = useRef<HTMLDivElement>(null);
   const rightRef = useRef<HTMLDivElement>(null);
 
@@ -60,6 +72,7 @@ export default function AppShell() {
   const tabs = splitFriends(friends, userId ?? '', presence);
   const servers = useMyServers();
   const server = serverId ? servers.data?.find((s) => s.id === serverId) : undefined;
+  useServerRealtime(server?.id);
   const structure = useServerStructure(server?.id);
   const members = useServerMembers(server?.id, server?.ownerId);
   const permissions = useServerPermissions(server?.id);
@@ -68,6 +81,22 @@ export default function AppShell() {
   const timedOut = useTimedOut(
     members.data?.members.find((m) => m.user.id === userId)?.timedOutUntil,
   );
+
+  useEffect(() => {
+    if (server && userId) previousServer.current = { id: server.id, name: server.name, userId };
+    else if (
+      serverId &&
+      servers.isSuccess &&
+      !server &&
+      previousServer.current?.id === serverId &&
+      previousServer.current.userId === userId
+    ) {
+      const removedNotice = `Você foi removido de ${previousServer.current.name}`;
+      previousServer.current = null;
+      void navigate('/channels/@me', { replace: true, state: { removedNotice } });
+    } else if (serverId && servers.isSuccess && !server)
+      void navigate('/channels/@me', { replace: true });
+  }, [server, serverId, servers.isSuccess, userId, navigate]);
 
   const serverPending = Boolean(serverId) && servers.isPending;
   const navVisible = isNarrow && navOpen;
@@ -100,7 +129,8 @@ export default function AppShell() {
   }, [isNarrow, membersMobile]);
 
   // Servidor que não existe (ou do qual o usuário saiu): volta para o Início.
-  if (serverId && servers.isSuccess && !server) return <Navigate to="/channels/@me" replace />;
+  if (serverId && servers.isSuccess && !server)
+    return <ServerCenterState title="Servidor" message="Atualizando acesso…" />;
 
   const textChannel =
     server && structure.data
@@ -152,6 +182,10 @@ export default function AppShell() {
         title={textChannel.name}
         topic={textChannel.topic || undefined}
         roleOf={roleOf}
+        onAuthorContext={(id) => {
+          setProfileId(id);
+          setProfileError('');
+        }}
         roles={members.data?.roles}
         users={members.data?.members.map((m) => m.user)}
         viewerRoleIds={members.data?.members
@@ -285,6 +319,18 @@ export default function AppShell() {
 
       {center}
 
+      {typeof location.state?.removedNotice === 'string' && (
+        <div className="settings-alert" role="alert">
+          {location.state.removedNotice}{' '}
+          <button
+            type="button"
+            onClick={() => void navigate(location.pathname, { replace: true, state: null })}
+          >
+            Fechar
+          </button>
+        </div>
+      )}
+
       {server && (isNarrow || membersDesktop) && (
         <div
           ref={rightRef}
@@ -295,6 +341,8 @@ export default function AppShell() {
           <MemberList
             id={MEMBERS_PANEL_ID}
             online={online}
+            server={server}
+            can={permissions.can}
             members={members.data?.members}
             error={members.isError ? messageOf(members.error) : null}
           />
@@ -302,6 +350,33 @@ export default function AppShell() {
       )}
 
       {drawerOpen && <div className="drawer-backdrop" aria-hidden="true" onClick={closeDrawers} />}
+
+      {server &&
+        profileId &&
+        profileId !== userId &&
+        members.data?.members.find((m) => m.user.id === profileId) &&
+        (() => {
+          const member = members.data!.members.find((m) => m.user.id === profileId)!;
+          return (
+            <ProfileCard
+              user={member.user}
+              status={online[profileId] ?? 'offline'}
+              onClose={() => setProfileId(null)}
+              onMessage={() => {
+                void openDm(profileId)
+                  .then(async (id) => {
+                    await queryClient.invalidateQueries({ queryKey: socialKeys.dms(userId) });
+                    setProfileId(null);
+                    void navigate(`/channels/@me/${id}`);
+                  })
+                  .catch((error) => setProfileError(messageOf(error)));
+              }}
+            >
+              {profileError && <p role="alert">{profileError}</p>}
+              <ProfileMemberControls server={server} memberId={profileId} can={permissions.can} />
+            </ProfileCard>
+          );
+        })()}
 
       {addServer && (
         <AddServerModal

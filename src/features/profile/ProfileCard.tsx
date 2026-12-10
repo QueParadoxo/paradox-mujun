@@ -1,15 +1,18 @@
 ﻿import { Avatar } from '../../components/Avatar';
 import type { PresenceStatus, User } from '../../types/domain';
+import type { ReactNode } from 'react';
 export function ProfileCard({
   user,
   status,
   onClose,
   onMessage,
+  children,
 }: {
   user: User;
   status: PresenceStatus;
   onClose: () => void;
   onMessage: () => void;
+  children?: ReactNode;
 }) {
   return (
     <div className="social-overlay" role="presentation" onClick={onClose}>
@@ -24,6 +27,7 @@ export function ProfileCard({
         <h2>{user.displayName}</h2>
         <p>@{user.username}</p>
         {user.customStatus && <p>{user.customStatus}</p>}
+        {children}
         <div>
           <button type="button" className="btn btn-primary" onClick={onMessage}>
             Mensagem

@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { hasPermission, type PermissionName } from '../../lib/permissions';
+import { getSupabase } from '../../lib/supabase';
+import { logSupabaseError } from '../../lib/errors';
 import { useUserId } from '../auth/useAuth';
 import {
   fetchInvitePreview,
@@ -24,10 +26,52 @@ export const serverKeys = {
 
 export function useMyServers() {
   const userId = useUserId();
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!userId) return;
+    const db = getSupabase();
+    const refresh = () => {
+      void client.invalidateQueries({ queryKey: serverKeys.mine(userId) });
+    };
+    const channel = db
+      .channel(`my-memberships:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'server_members',
+          filter: `user_id=eq.${userId}`,
+        },
+        refresh,
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'server_members',
+          filter: `user_id=eq.${userId}`,
+        },
+        refresh,
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'server_members' },
+        refresh,
+      )
+      .subscribe((status, error) => {
+        if (error) logSupabaseError(`realtime.memberships.${status}`, error);
+      });
+    return () => {
+      void db.removeChannel(channel);
+    };
+  }, [client, userId]);
   return useQuery({
     queryKey: serverKeys.mine(userId),
     queryFn: () => fetchMyServers(userId as string),
     enabled: userId !== null,
+    refetchInterval: 30000,
   });
 }
 
@@ -60,6 +104,57 @@ export function useServerPermissions(serverId: string | undefined) {
   const mask = query.data ?? 0;
   const can = useCallback((name: PermissionName) => hasPermission(mask, name), [mask]);
   return { can, loaded: query.isSuccess };
+}
+
+/** Atualiza os dados visíveis quando a hierarquia ou os vínculos mudam. */
+export function useServerRealtime(serverId: string | undefined) {
+  const userId = useUserId();
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!serverId || !userId) return;
+    const db = getSupabase();
+    const refresh = () => {
+      void client.invalidateQueries({ queryKey: ['servers', userId, serverId] });
+      void client.invalidateQueries({ queryKey: serverKeys.mine(userId) });
+      void client.invalidateQueries({ queryKey: ['channel-permissions', userId] });
+      void client.invalidateQueries({ queryKey: ['management-roles', userId, serverId] });
+    };
+    const channel = db
+      .channel(`server-changes:${serverId}:${userId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'roles', filter: `server_id=eq.${serverId}` },
+        refresh,
+      )
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'roles' }, refresh)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'member_roles', filter: `server_id=eq.${serverId}` },
+        refresh,
+      )
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'member_roles' }, refresh)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'server_members',
+          filter: `server_id=eq.${serverId}`,
+        },
+        refresh,
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'server_members' },
+        refresh,
+      )
+      .subscribe((status, error) => {
+        if (error) logSupabaseError(`realtime.server.${status}`, error);
+      });
+    return () => {
+      void db.removeChannel(channel);
+    };
+  }, [client, serverId, userId]);
 }
 
 export function useInvitePreview(code: string | null) {
