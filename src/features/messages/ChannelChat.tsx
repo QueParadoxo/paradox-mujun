@@ -1,10 +1,17 @@
-﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Hash, Menu, SendHorizontal, Users } from 'lucide-react';
+import { useLocation } from 'react-router';
 import { useUserId } from '../auth/useAuth';
-import { useUserLookup } from '../profile/useCurrentUser';
+import { useCurrentUser, useUserLookup } from '../profile/useCurrentUser';
 import { MessageItem } from './MessageItem';
 import { buildFeed } from './format';
 import { useChannelMessages } from './useChannelMessages';
+import { getSupabase } from '../../lib/supabase';
+import { friendlyDataError, logSupabaseError } from '../../lib/errors';
+import { useMessageExtras } from './useMessageExtras';
+import { aggregateReactions, extractMentions } from './messageExtras';
+import { Attachment, FilePreview, MAX_FILE_SIZE, uploadAttachments } from './Attachments';
+import { EmojiPicker } from './EmojiPicker';
 import type { ChatMessage } from './messageModel';
 import type { Message, Role, User } from '../../types/domain';
 import './ChatArea.css';
@@ -22,21 +29,44 @@ type Props = {
   members?: { open: boolean; onToggle: () => void; controls: string };
   canSend: boolean;
   canManage: boolean;
+  canAttach?: boolean;
+  canReact?: boolean;
+  canPin?: boolean;
+  canMentionEveryone?: boolean;
   blockReason?: string;
   onAuthorContext?: (id: string) => void;
 };
 export function ChannelChat(props: Props) {
   const userId = useUserId() ?? '';
+  const location = useLocation();
+  const self = useCurrentUser();
+  const mentionUsers = [...(props.users ?? []).filter((user) => user.id !== self.id), self];
   const chat = useChannelMessages(props.channelId, userId, props.kind);
-  const lookup = useUserLookup(props.users);
+  const { loading: messagesLoading, loadThrough } = chat;
+  const extras = useMessageExtras(
+    props.kind ?? 'channel',
+    props.channelId,
+    userId,
+    chat.messages.map((m) => m.id),
+  );
+  const lookup = useUserLookup(mentionUsers);
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [reply, setReply] = useState<ChatMessage | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState('');
+  const [sendingAttachments, setSendingAttachments] = useState(false);
+  const [picker, setPicker] = useState<string | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
+  const [showPins, setShowPins] = useState(false);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const fileRef = useRef<HTMLInputElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollSnapshot = useRef<{ height: number; top: number } | null>(null);
   const firstLoad = useRef(true);
   const jumpTarget = useRef<string | null>(null);
+  const followedLink = useRef('');
   const byId = useMemo(() => new Map(chat.messages.map((m) => [m.id, m])), [chat.messages]);
   const messages: Message[] = useMemo(
     () =>
@@ -57,6 +87,72 @@ export function ChannelChat(props: Props) {
     [chat.messages, byId],
   );
   const feed = useMemo(() => buildFeed(messages), [messages]);
+  const mentionQuery = draft.match(/(?:^|\s)@([\p{L}\p{N}_.-]*)$/u)?.[1];
+  const mentionOptions =
+    mentionQuery === undefined
+      ? []
+      : [
+          ...mentionUsers.map((user) => ({
+            key: `u:${user.id}`,
+            text: user.username,
+            label: user.displayName,
+          })),
+          ...(props.roles ?? [])
+            .filter((role) => !/^(everyone|here)$/i.test(role.name.replace(/^@/, '')))
+            .map((role) => ({
+              key: `r:${role.id}`,
+              text: role.name.replace(/^@/, ''),
+              label: role.name,
+            })),
+          ...(props.canMentionEveryone
+            ? ['everyone', 'here'].map((value) => ({ key: value, text: value, label: value }))
+            : []),
+        ]
+          .filter((item) =>
+            `${item.text} ${item.label}`
+              .toLocaleLowerCase('pt-BR')
+              .includes(mentionQuery.toLocaleLowerCase('pt-BR')),
+          )
+          .slice(0, 8);
+  const addFiles = (incoming: File[]) => {
+    if (!props.canAttach || !props.canSend) {
+      setFileError('Você não tem permissão para anexar arquivos.');
+      return;
+    }
+    if (
+      files.length + incoming.length > 10 ||
+      incoming.some((file) => file.size > MAX_FILE_SIZE || !file.size)
+    ) {
+      setFileError('Escolha até 10 arquivos de no máximo 5 MB cada.');
+      return;
+    }
+    setFileError('');
+    setFiles((old) => [...old, ...incoming]);
+  };
+  const jump = (id: string) => {
+    if (byId.has(id))
+      document
+        .getElementById(`message-${id}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else {
+      jumpTarget.current = id;
+      void chat.loadThrough(id).then((found) => {
+        if (!found) jumpTarget.current = null;
+      });
+    }
+  };
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('message');
+    if (!id || messagesLoading || followedLink.current === id) return;
+    followedLink.current = id;
+    if (byId.has(id)) document.getElementById(`message-${id}`)?.scrollIntoView({ block: 'center' });
+    else {
+      jumpTarget.current = id;
+      void loadThrough(id).then((found) => {
+        if (!found) jumpTarget.current = null;
+      });
+    }
+  }, [location.search, messagesLoading, loadThrough, byId]);
   useLayoutEffect(() => {
     const el = feedRef.current;
     if (!el) return;
@@ -84,16 +180,79 @@ export function ChannelChat(props: Props) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const content = draft.trim();
-    if (!content || !props.canSend) return;
+    if ((!content && !files.length) || !props.canSend) return;
     if (editing) {
-      void chat.update(editing.id, { content }).then((ok) => {
-        if (ok) {
-          setEditing(null);
-          setDraft('');
+      const parsed = extractMentions(
+        content,
+        mentionUsers,
+        props.roles ?? [],
+        Boolean(props.canMentionEveryone),
+      );
+      void chat
+        .update(editing.id, { content, mentions_everyone: parsed.everyone })
+        .then(async (ok) => {
+          if (ok) {
+            const present = extras.mentions.filter((item) => item.message_id === editing.id);
+            const entries = [
+              ...parsed.userIds
+                .filter((id) => !present.some((item) => item.mentioned_user_id === id))
+                .map((id) => ({
+                  message_id: editing.id,
+                  mentioned_user_id: id,
+                  mentioned_role_id: null,
+                })),
+              ...parsed.roleIds
+                .filter((id) => !present.some((item) => item.mentioned_role_id === id))
+                .map((id) => ({
+                  message_id: editing.id,
+                  mentioned_user_id: null,
+                  mentioned_role_id: id,
+                })),
+            ];
+            if (entries.length) {
+              const { error } = await getSupabase().from('message_mentions').insert(entries);
+              if (error) {
+                logSupabaseError('message_mentions.update', error);
+                setFileError(friendlyDataError(error));
+              } else await extras.notify();
+            }
+            setEditing(null);
+            setDraft('');
+          }
+        });
+    } else {
+      const pendingFiles = files;
+      const mentions = extractMentions(
+        content,
+        mentionUsers,
+        props.roles ?? [],
+        Boolean(props.canMentionEveryone),
+      );
+      if (pendingFiles.length) setSendingAttachments(true);
+      void chat.send(content, reply?.id ?? null, mentions).then(async (id) => {
+        if (!id) {
+          setSendingAttachments(false);
+          return;
+        }
+        try {
+          if (pendingFiles.length)
+            await uploadAttachments(
+              pendingFiles,
+              props.kind ?? 'channel',
+              props.channelId,
+              id,
+              userId,
+            );
+          if (pendingFiles.length) setFiles([]);
+          await extras.notify();
+        } catch (error) {
+          setFileError(
+            `A mensagem foi enviada, mas houve falha no anexo. ${error instanceof Error ? error.message : 'Tente novamente.'}`,
+          );
+        } finally {
+          setSendingAttachments(false);
         }
       });
-    } else {
-      chat.send(content, reply?.id ?? null);
       setDraft('');
       setReply(null);
       requestAnimationFrame(() => {
@@ -108,6 +267,15 @@ export function ChannelChat(props: Props) {
     <section
       className="chat"
       aria-label={props.kind === 'dm' ? `Conversa com ${props.title}` : `#${props.title}`}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+      }}
+      onDrop={(event) => {
+        if (event.dataTransfer.files.length) {
+          event.preventDefault();
+          addFiles([...event.dataTransfer.files]);
+        }
+      }}
     >
       <header className="chat-header">
         <div className="chat-title">
@@ -124,6 +292,38 @@ export function ChannelChat(props: Props) {
           <h1 className="chat-title-text">{props.title}</h1>
           {props.topic && <span className="chat-topic">{props.topic}</span>}
         </div>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Mensagens fixadas"
+          onClick={() => setShowPins((v) => !v)}
+        >
+          📌
+        </button>
+        {showPins && (
+          <div className="pins-popover" role="dialog" aria-label="Mensagens fixadas">
+            <button type="button" onClick={() => setShowPins(false)}>
+              Fechar
+            </button>
+            {extras.pinned.length === 0 && <p>Não há mensagens fixadas.</p>}
+            {extras.pinned.map((pin) => (
+              <div key={pin.id}>
+                <strong>{lookup(pin.author_id).displayName}</strong>{' '}
+                <time>{new Date(pin.created_at).toLocaleString('pt-BR')}</time>
+                <p>{pin.content}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPins(false);
+                    jump(pin.id);
+                  }}
+                >
+                  Ir
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
         {props.members && (
           <button
             className="icon-btn"
@@ -172,7 +372,28 @@ export function ChannelChat(props: Props) {
                   grouped={item.grouped}
                   roles={props.roles}
                   viewerRoleIds={props.viewerRoleIds}
-                  users={props.users}
+                  users={mentionUsers}
+                  mentioned={
+                    row.mentions_everyone ||
+                    extras.mentions.some((item) => {
+                      if (item.message_id !== row.id) return false;
+                      const present = extractMentions(
+                        row.content,
+                        mentionUsers,
+                        props.roles ?? [],
+                        true,
+                      );
+                      return (
+                        (item.mentioned_user_id === userId && present.userIds.includes(userId)) ||
+                        Boolean(
+                          item.mentioned_role_id &&
+                          props.viewerRoleIds?.includes(item.mentioned_role_id) &&
+                          present.roleIds.includes(item.mentioned_role_id),
+                        )
+                      );
+                    })
+                  }
+                  onMessageContext={() => setMenu(row.id)}
                   onAuthorContext={props.onAuthorContext}
                   role={props.roleOf?.(row.author_id)}
                   extra={
@@ -181,12 +402,72 @@ export function ChannelChat(props: Props) {
                         {row.edited_at && '(editado)'} {row.delivery === 'sending' && 'Enviando…'}{' '}
                         {row.delivery === 'failed' && 'Não enviada.'}
                       </span>
+                      {extras.attachments
+                        .filter((file) => file.message_id === row.id)
+                        .map((file) => (
+                          <Attachment key={file.id} attachment={file} />
+                        ))}
+                      <div className="reactions">
+                        {aggregateReactions(
+                          extras.reactions.filter((reaction) => reaction.message_id === row.id),
+                          userId,
+                        ).map((reaction) => (
+                          <button
+                            type="button"
+                            key={reaction.emoji}
+                            className={reaction.mine ? 'reaction is-mine' : 'reaction'}
+                            aria-pressed={reaction.mine}
+                            title={reaction.userIds
+                              .slice(0, 10)
+                              .map((id) => lookup(id).displayName)
+                              .join(', ')}
+                            onClick={() => void extras.toggleReaction(row.id, reaction.emoji)}
+                            disabled={!props.canReact}
+                          >
+                            {reaction.emoji} {reaction.count}
+                          </button>
+                        ))}
+                      </div>
                       <div className="message-actions">
                         {row.delivery === 'failed' ? (
-                          <button onClick={() => void chat.retry(row)}>Tentar de novo</button>
+                          <button
+                            onClick={() =>
+                              void chat
+                                .retry(
+                                  row,
+                                  extractMentions(
+                                    row.content,
+                                    mentionUsers,
+                                    props.roles ?? [],
+                                    Boolean(props.canMentionEveryone),
+                                  ),
+                                )
+                                .then(() => extras.notify())
+                            }
+                          >
+                            Tentar de novo
+                          </button>
                         ) : (
                           !row.delivery && (
                             <>
+                              {['👍', '❤️', '😂'].map((emoji) => (
+                                <button
+                                  key={emoji}
+                                  type="button"
+                                  aria-label={`Reagir com ${emoji}`}
+                                  disabled={!props.canReact}
+                                  onClick={() => void extras.toggleReaction(row.id, emoji)}
+                                >
+                                  {emoji}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                disabled={!props.canReact}
+                                onClick={() => setPicker(row.id)}
+                              >
+                                Adicionar reação
+                              </button>
                               <button
                                 onClick={() => {
                                   setReply(row);
@@ -217,6 +498,109 @@ export function ChannelChat(props: Props) {
                                 >
                                   Apagar
                                 </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setMenu(menu === row.id ? null : row.id)}
+                              >
+                                Mais
+                              </button>
+                              {picker === row.id && (
+                                <EmojiPicker
+                                  userId={userId}
+                                  onClose={() => setPicker(null)}
+                                  onChoose={(emoji) => void extras.toggleReaction(row.id, emoji)}
+                                />
+                              )}
+                              {menu === row.id && (
+                                <div role="menu" className="message-menu">
+                                  <button
+                                    role="menuitem"
+                                    type="button"
+                                    disabled={!props.canReact}
+                                    onClick={() => {
+                                      setMenu(null);
+                                      setPicker(row.id);
+                                    }}
+                                  >
+                                    Adicionar reação
+                                  </button>
+                                  <button
+                                    role="menuitem"
+                                    type="button"
+                                    onClick={() => {
+                                      setReply(row);
+                                      setMenu(null);
+                                      inputRef.current?.focus();
+                                    }}
+                                  >
+                                    Responder
+                                  </button>
+                                  {row.author_id === userId && props.canSend && (
+                                    <button
+                                      role="menuitem"
+                                      type="button"
+                                      onClick={() => {
+                                        setEditing(row);
+                                        setDraft(row.content);
+                                        setMenu(null);
+                                      }}
+                                    >
+                                      Editar
+                                    </button>
+                                  )}
+                                  {props.canPin && (
+                                    <button
+                                      role="menuitem"
+                                      type="button"
+                                      onClick={() => {
+                                        void chat
+                                          .update(row.id, { is_pinned: !row.is_pinned })
+                                          .then(() => extras.refresh());
+                                        setMenu(null);
+                                      }}
+                                    >
+                                      {row.is_pinned ? 'Desafixar' : 'Fixar'}
+                                    </button>
+                                  )}
+                                  <button
+                                    role="menuitem"
+                                    type="button"
+                                    onClick={() => {
+                                      void navigator.clipboard.writeText(row.content);
+                                      setMenu(null);
+                                    }}
+                                  >
+                                    Copiar texto
+                                  </button>
+                                  <button
+                                    role="menuitem"
+                                    type="button"
+                                    onClick={() => {
+                                      void navigator.clipboard.writeText(
+                                        `${window.location.href.split('?')[0]}?message=${row.id}`,
+                                      );
+                                      setMenu(null);
+                                    }}
+                                  >
+                                    Copiar link da mensagem
+                                  </button>
+                                  {(row.author_id === userId || props.canManage) && (
+                                    <button
+                                      role="menuitem"
+                                      type="button"
+                                      className="message-danger"
+                                      onClick={() => {
+                                        void chat.update(row.id, {
+                                          deleted_at: new Date().toISOString(),
+                                        });
+                                        setMenu(null);
+                                      }}
+                                    >
+                                      Excluir
+                                    </button>
+                                  )}
+                                </div>
                               )}
                             </>
                           )
@@ -253,6 +637,7 @@ export function ChannelChat(props: Props) {
       </div>
       <form className="composer-wrap" onSubmit={submit}>
         {chat.error && <p role="alert">{chat.error}</p>}
+        {(fileError || extras.error) && <p role="alert">{fileError || extras.error}</p>}
         {props.blockReason && <p role="status">{props.blockReason}</p>}
         {(reply || editing) && (
           <div className="composer-context">
@@ -273,6 +658,25 @@ export function ChannelChat(props: Props) {
         )}
         <div className="composer">
           <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            onChange={(event) => {
+              addFiles([...(event.target.files ?? [])]);
+              event.target.value = '';
+            }}
+          />
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Adicionar anexos"
+            disabled={!props.canAttach || !props.canSend || sendingAttachments}
+            onClick={() => fileRef.current?.click()}
+          >
+            ＋
+          </button>
+          <input
             ref={inputRef}
             aria-label={`Conversar em #${props.title}`}
             maxLength={4000}
@@ -281,10 +685,26 @@ export function ChannelChat(props: Props) {
             disabled={!props.canSend}
             onChange={(e) => {
               setDraft(e.target.value);
+              setMentionIndex(0);
               if (e.target.value.trim()) chat.announceTyping();
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Escape' && (editing || reply)) {
+              if (mentionOptions.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                setMentionIndex(
+                  (old) =>
+                    (old + (e.key === 'ArrowDown' ? 1 : -1) + mentionOptions.length) %
+                    mentionOptions.length,
+                );
+              } else if (mentionOptions.length && (e.key === 'Enter' || e.key === 'Tab')) {
+                e.preventDefault();
+                setDraft((old) =>
+                  old.replace(
+                    /@([\p{L}\p{N}_.-]*)$/u,
+                    `@${mentionOptions[mentionIndex % mentionOptions.length]!.text} `,
+                  ),
+                );
+              } else if (e.key === 'Escape' && (editing || reply)) {
                 e.preventDefault();
                 setEditing(null);
                 setReply(null);
@@ -300,16 +720,52 @@ export function ChannelChat(props: Props) {
                 }
               }
             }}
+            onPaste={(event) => {
+              const pasted = [...event.clipboardData.files];
+              if (pasted.length) {
+                event.preventDefault();
+                addFiles(pasted);
+              }
+            }}
           />
           <button
             type="submit"
             className="icon-btn composer-send"
             aria-label="Enviar mensagem"
-            disabled={!props.canSend || !draft.trim()}
+            disabled={!props.canSend || sendingAttachments || (!draft.trim() && !files.length)}
           >
             <SendHorizontal size={16} />
           </button>
         </div>
+        {mentionOptions.length > 0 && (
+          <div role="listbox" aria-label="Menções">
+            {mentionOptions.map((item, index) => (
+              <button
+                type="button"
+                role="option"
+                aria-selected={index === mentionIndex}
+                key={item.key}
+                onClick={() => {
+                  setDraft((old) => old.replace(/@([\p{L}\p{N}_.-]*)$/u, `@${item.text} `));
+                  inputRef.current?.focus();
+                }}
+              >
+                @{item.text} {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {files.length > 0 && (
+          <div className="attachment-preview">
+            {files.map((file, index) => (
+              <FilePreview
+                key={`${file.name}-${index}`}
+                file={file}
+                onRemove={() => setFiles((old) => old.filter((_, i) => i !== index))}
+              />
+            ))}
+          </div>
+        )}
       </form>
     </section>
   );

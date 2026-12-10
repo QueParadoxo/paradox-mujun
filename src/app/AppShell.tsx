@@ -137,7 +137,9 @@ export default function AppShell() {
       ? structure.data.channels.find((c) => c.id === channelId && c.type === 'text')
       : undefined;
   if (server && structure.data && !textChannel) {
-    const first = structure.data.channels.find((c) => c.type === 'text' && c.name === 'geral') ?? firstTextChannel(structure.data);
+    const first =
+      structure.data.channels.find((c) => c.type === 'text' && c.name === 'geral') ??
+      firstTextChannel(structure.data);
     const state = channelId ? { channelNotice: 'Você não tem mais acesso a este canal.' } : null;
     if (first) return <Navigate to={`/channels/${server.id}/${first.id}`} replace state={state} />;
     if (channelId) return <Navigate to={`/channels/${server.id}`} replace state={state} />;
@@ -169,6 +171,12 @@ export default function AppShell() {
           !timedOut
         }
         canManage={channelPermissions.isSuccess && channelPermissions.data.canManage}
+        canAttach={channelPermissions.isSuccess && channelPermissions.data.canAttach && !timedOut}
+        canReact={channelPermissions.isSuccess && channelPermissions.data.canReact && !timedOut}
+        canPin={channelPermissions.isSuccess && channelPermissions.data.canPin}
+        canMentionEveryone={
+          channelPermissions.isSuccess && channelPermissions.data.canMentionEveryone
+        }
         blockReason={
           channelPermissions.isError
             ? 'Não foi possível verificar as permissões deste canal. Tente novamente.'
@@ -223,6 +231,9 @@ export default function AppShell() {
         users={[conversation.user]}
         canSend={!blocked && social.friends.isSuccess}
         canManage={false}
+        canAttach={!blocked && social.friends.isSuccess}
+        canReact={!blocked && social.friends.isSuccess}
+        canPin={!blocked && social.friends.isSuccess}
         blockReason={
           blocked
             ? 'Voc\u00ea n\u00e3o pode enviar mensagens para este usu\u00e1rio'
@@ -335,7 +346,10 @@ export default function AppShell() {
       {typeof location.state?.channelNotice === 'string' && (
         <div className="settings-alert" role="alert">
           {location.state.channelNotice}{' '}
-          <button type="button" onClick={() => void navigate(location.pathname, { replace: true, state: null })}>
+          <button
+            type="button"
+            onClick={() => void navigate(location.pathname, { replace: true, state: null })}
+          >
             Fechar
           </button>
         </div>

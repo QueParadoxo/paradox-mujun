@@ -113,6 +113,7 @@
 
 /* Mensagem */
 .msg {
+  position: relative;
   display: flex;
   gap: 12px;
   padding: 6px 10px;
@@ -387,6 +388,80 @@
   gap: 10px;
   font-size: 11px;
   color: var(--text-muted);
+  visibility: hidden;
+}
+.msg:hover .message-actions,
+.msg:focus-within .message-actions {
+  visibility: visible;
+}
+.emoji-picker,
+.message-menu,
+.pins-popover {
+  position: absolute;
+  z-index: 20;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 10px;
+  box-shadow: var(--shadow-md);
+}
+.emoji-picker input {
+  color: var(--text-primary);
+  background: var(--bg-input);
+}
+.emoji-picker section div,
+.attachment-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.attachment-preview img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+.message-menu {
+  display: grid;
+  gap: 6px;
+}
+.message-danger {
+  color: var(--danger) !important;
+}
+.pins-popover {
+  right: 16px;
+  top: 50px;
+  max-height: 70vh;
+  overflow: auto;
+}
+.attachment-image {
+  display: block;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.attachment-image img {
+  max-width: min(400px, 100%);
+  max-height: 300px;
+  object-fit: contain;
+}
+.attachment-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg-base) 95%, transparent);
+}
+.attachment-viewer img {
+  max-width: 95vw;
+  max-height: 90vh;
+  object-fit: contain;
+}
+.code-keyword {
+  color: var(--accent-text);
 }
 .message-actions button,
 .message-action,

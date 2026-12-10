@@ -6,11 +6,15 @@ beforeEach(() => rpc.mockReset());
 describe('permissões do canal', () => {
   it('consulta os dois bits com os parâmetros da função', async () => {
     rpc
-      .mockResolvedValueOnce({ data: true, error: null })
-      .mockResolvedValueOnce({ data: false, error: null });
+      .mockResolvedValue({ data: false, error: null })
+      .mockResolvedValueOnce({ data: true, error: null });
     await expect(fetchChannelPermissions('canal', 'usuário')).resolves.toEqual({
       canSend: true,
       canManage: false,
+      canAttach: false,
+      canReact: false,
+      canPin: false,
+      canMentionEveryone: false,
     });
     expect(rpc).toHaveBeenNthCalledWith(1, 'has_channel_permission', {
       p_channel_id: 'canal',

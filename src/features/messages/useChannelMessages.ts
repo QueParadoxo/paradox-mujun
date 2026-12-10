@@ -191,7 +191,10 @@ export function useChannelMessages(
     [channelId, kind],
   );
   const sendRow = useCallback(
-    async (m: ChatMessage) => {
+    async (
+      m: ChatMessage,
+      mentions?: { userIds: string[]; roleIds: string[]; everyone: boolean },
+    ) => {
       setMessages((old) => mergeMessages(old, [{ ...m, delivery: 'sending' }]));
       const { error: err } = await getSupabase()
         .from('messages')
@@ -201,6 +204,7 @@ export function useChannelMessages(
           author_id: userId,
           content: m.content,
           reply_to_message_id: m.reply_to_message_id,
+          mentions_everyone: mentions?.everyone ?? m.mentions_everyone,
         });
       if (err) {
         logSupabaseError('messages.insert', err);
@@ -210,19 +214,52 @@ export function useChannelMessages(
             item.id === m.id && item.delivery ? { ...item, delivery: 'failed' } : item,
           ),
         );
-      } else
+        return false;
+      } else {
+        if (mentions && (mentions.userIds.length || mentions.roleIds.length)) {
+          const entries = [
+            ...mentions.userIds.map((id) => ({
+              message_id: m.id,
+              mentioned_user_id: id,
+              mentioned_role_id: null,
+            })),
+            ...mentions.roleIds.map((id) => ({
+              message_id: m.id,
+              mentioned_user_id: null,
+              mentioned_role_id: id,
+            })),
+          ];
+          const { error: mentionError } = await getSupabase()
+            .from('message_mentions')
+            .insert(entries);
+          if (mentionError) {
+            logSupabaseError('message_mentions.insert', mentionError);
+            setError(friendlyDataError(mentionError));
+          } else
+            void channelRef.current?.send({
+              type: 'broadcast',
+              event: 'mentions-changed',
+              payload: { messageId: m.id },
+            });
+        }
         setMessages((old) =>
           old.map((item) =>
             item.id === m.id && item.delivery ? { ...item, delivery: undefined } : item,
           ),
         );
+        return true;
+      }
     },
     [channelId, userId, kind],
   );
   const send = useCallback(
-    (content: string, reply: string | null) => {
+    async (
+      content: string,
+      reply: string | null,
+      mentions?: { userIds: string[]; roleIds: string[]; everyone: boolean },
+    ) => {
       const now = new Date().toISOString();
-      void sendRow({
+      const message: ChatMessage = {
         id: crypto.randomUUID(),
         channel_id: kind === 'channel' ? channelId : null,
         dm_channel_id: kind === 'dm' ? channelId : null,
@@ -232,17 +269,26 @@ export function useChannelMessages(
         is_pinned: false,
         pinned_by: null,
         pinned_at: null,
-        mentions_everyone: false,
+        mentions_everyone: mentions?.everyone ?? false,
         edited_at: null,
         deleted_at: null,
         created_at: now,
         updated_at: now,
-      });
+      };
+      return (await sendRow(message, mentions)) ? message.id : null;
     },
     [channelId, userId, kind, sendRow],
   );
   const update = useCallback(
-    async (id: string, patch: { content?: string; deleted_at?: string }) => {
+    async (
+      id: string,
+      patch: {
+        content?: string;
+        deleted_at?: string;
+        is_pinned?: boolean;
+        mentions_everyone?: boolean;
+      },
+    ) => {
       const { data, error: err } = await getSupabase()
         .from('messages')
         .update(patch)

@@ -1,7 +1,7 @@
 class SafeReporter {
   onStdOut(chunk) {
     const message = String(chunk).trim();
-    if (/^(ACESSO [AB]:|CENARIO [1-7]:|LIMPEZA:|LIMPEZA FALHOU:)/.test(message))
+    if (/^(ACESSO [AB]:|CENARIO (?:[1-9]|1[01]):|LIMPEZA:|LIMPEZA FALHOU:)/.test(message))
       process.stdout.write(`${message}\n`);
   }
   onTestEnd(test, result) {

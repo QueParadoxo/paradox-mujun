@@ -19,6 +19,8 @@ interface Props {
   viewerRoleIds?: readonly string[];
   users?: readonly User[];
   onAuthorContext?: (id: string) => void;
+  onMessageContext?: (event: React.MouseEvent) => void;
+  mentioned?: boolean;
 }
 
 export function MessageItem({
@@ -31,6 +33,8 @@ export function MessageItem({
   viewerRoleIds = [],
   users,
   onAuthorContext,
+  onMessageContext,
+  mentioned = false,
 }: Props) {
   const getUser = useUserLookup(users);
   const viewer = getUser(CURRENT_USER_ID);
@@ -42,7 +46,11 @@ export function MessageItem({
       mentionsViewer(s, viewer.id, viewerRoleIds),
   );
   const time = formatTime(message.createdAt);
-  const classes = ['msg', grouped ? 'is-grouped' : '', mentionsMe ? 'is-mentioned' : '']
+  const classes = [
+    'msg',
+    grouped ? 'is-grouped' : '',
+    mentionsMe || mentioned ? 'is-mentioned' : '',
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -52,10 +60,11 @@ export function MessageItem({
       className={classes}
       aria-label={`${author.displayName}, ${time}`}
       onContextMenu={
-        onAuthorContext
+        onMessageContext || onAuthorContext
           ? (event) => {
               event.preventDefault();
-              onAuthorContext(message.authorId);
+              if (onMessageContext) onMessageContext(event);
+              else onAuthorContext?.(message.authorId);
             }
           : undefined
       }
@@ -80,7 +89,20 @@ export function MessageItem({
         )}
         {!grouped && (
           <div className="msg-meta" style={roleStyle(role, themeMode)}>
-            <span className="msg-author">{author.displayName}</span>
+            <span
+              className="msg-author"
+              onContextMenu={
+                onAuthorContext
+                  ? (event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onAuthorContext(message.authorId);
+                    }
+                  : undefined
+              }
+            >
+              {author.displayName}
+            </span>
             {role?.badge && <span className="role-badge">{role.badge}</span>}
             <time
               className="msg-time"

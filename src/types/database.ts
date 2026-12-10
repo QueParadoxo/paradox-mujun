@@ -216,6 +216,30 @@ export type OverrideRow = {
 export type Database = {
   public: {
     Tables: {
+      reactions: {
+        Row: import('../features/messages/messageExtras').ReactionRow;
+        Insert: Pick<
+          import('../features/messages/messageExtras').ReactionRow,
+          'message_id' | 'user_id' | 'emoji'
+        >;
+        Update: never;
+        Relationships: [];
+      };
+      attachments: {
+        Row: import('../features/messages/messageExtras').AttachmentRow;
+        Insert: Omit<import('../features/messages/messageExtras').AttachmentRow, 'created_at'>;
+        Update: never;
+        Relationships: [];
+      };
+      message_mentions: {
+        Row: import('../features/messages/messageExtras').MentionRow;
+        Insert: Pick<
+          import('../features/messages/messageExtras').MentionRow,
+          'message_id' | 'mentioned_user_id' | 'mentioned_role_id'
+        >;
+        Update: never;
+        Relationships: [];
+      };
       friendships: { Row: FriendshipRow; Insert: never; Update: never; Relationships: [] };
       dm_channels: { Row: DmChannelRow; Insert: never; Update: never; Relationships: [] };
       dm_participants: {
@@ -228,8 +252,10 @@ export type Database = {
         Row: MessageRow;
         Insert: Pick<MessageRow, 'id' | 'author_id' | 'content'> &
           Partial<Pick<MessageRow, 'channel_id' | 'dm_channel_id'>> &
-          Partial<Pick<MessageRow, 'reply_to_message_id'>>;
-        Update: Partial<Pick<MessageRow, 'content' | 'deleted_at'>>;
+          Partial<Pick<MessageRow, 'reply_to_message_id' | 'mentions_everyone'>>;
+        Update: Partial<
+          Pick<MessageRow, 'content' | 'deleted_at' | 'is_pinned' | 'mentions_everyone'>
+        >;
         Relationships: [];
       };
       profiles: {

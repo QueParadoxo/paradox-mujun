@@ -18,7 +18,9 @@ let created = false;
 let currentStage = '';
 let diagnosticsReady = false;
 let diagnosticScenario = 0;
-const diagnosticDir = process.env.E2E_DIAGNOSTIC ? mkdtempSync(join(tmpdir(), 'minicord-e2e-')) : '';
+const diagnosticDir = process.env.E2E_DIAGNOSTIC
+  ? mkdtempSync(join(tmpdir(), 'minicord-e2e-'))
+  : '';
 const scenarios: { title: string; run: () => Promise<void> }[] = [];
 function scenario(title: string, run: () => Promise<void>) {
   scenarios.push({ title, run });
@@ -32,7 +34,12 @@ function credentials(): [Login, Login] {
     .map((line) => line.replace(/^\s*e-?mail\s*[:=]\s*/i, '').trim());
   const passwords = lines
     .filter((line) => /^\s*senha\s*[:=]/i.test(line))
-    .map((line) => line.replace(/^\s*senha\s*[:=]\s*/i, '').replace(/\s*\([^)]*\).*$/, '').trim());
+    .map((line) =>
+      line
+        .replace(/^\s*senha\s*[:=]\s*/i, '')
+        .replace(/\s*\([^)]*\).*$/, '')
+        .trim(),
+    );
   if (
     emails.length !== 2 ||
     passwords.length !== 2 ||
@@ -54,17 +61,32 @@ async function stage(name: string, work: () => Promise<void>) {
     await work();
   } catch (error) {
     if (diagnosticDir && diagnosticsReady) {
-      for (const [name, page] of [['a', a], ['b', b]] as const) {
+      for (const [name, page] of [
+        ['a', a],
+        ['b', b],
+      ] as const) {
         if (!page || page.url().includes('#/login')) continue;
-        await page.screenshot({ path: join(diagnosticDir, `${diagnosticScenario}-${name}.png`), mask: [page.locator('input[type="password"]')] }).catch(() => undefined);
+        await page
+          .screenshot({
+            path: join(diagnosticDir, `${diagnosticScenario}-${name}.png`),
+            mask: [page.locator('input[type="password"]')],
+          })
+          .catch(() => undefined);
         const content = await page.content().catch(() => '');
-        const summary = content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+        const summary = content
+          .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
           .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
           .replace(/\svalue=(?:"[^"]*"|'[^']*')/gi, ' value="[REMOVIDO]"')
-          .replace(/<textarea\b([^>]*)>[\s\S]*?<\/textarea>/gi, '<textarea$1>[REMOVIDO]</textarea>');
+          .replace(
+            /<textarea\b([^>]*)>[\s\S]*?<\/textarea>/gi,
+            '<textarea$1>[REMOVIDO]</textarea>',
+          );
         writeFileSync(join(diagnosticDir, `${diagnosticScenario}-${name}.html`), summary);
       }
-      writeFileSync(join(diagnosticDir, `${diagnosticScenario}-etapa.txt`), `${currentStage}\n${error instanceof Error ? error.message : ''}`);
+      writeFileSync(
+        join(diagnosticDir, `${diagnosticScenario}-etapa.txt`),
+        `${currentStage}\n${error instanceof Error ? error.message : ''}`,
+      );
       process.stdout.write(`CENARIO ${diagnosticScenario}: diagnostico em ${diagnosticDir}\n`);
     }
     throw new Error(`ETAPA: ${currentStage}`, { cause: error });
@@ -153,6 +175,9 @@ async function joinInvite() {
   await expect(b.getByRole('link', { name: serverName, exact: true })).toBeVisible({
     timeout: 30000,
   });
+  await b.getByRole('link', { name: serverName, exact: true }).click();
+  await b.reload();
+  await expect(b.getByRole('link', { name: 'geral', exact: true })).toBeVisible({ timeout: 30000 });
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -176,7 +201,9 @@ test.beforeAll(async ({ browser }) => {
   await stage('autenticar conta B', () => signIn(b, logins[1], 'B'));
   await stage('criar servidor', async () => {
     for (const page of [a, b]) {
-      await expect(page.locator('.user-card-glow .user-name')).not.toHaveText(/^(Carregando…|\s*)$/);
+      await expect(page.locator('.user-card-glow .user-name')).not.toHaveText(
+        /^(Carregando…|\s*)$/,
+      );
     }
     memberA = (await a.locator('.user-card-glow .user-name').textContent())?.trim() ?? '';
     memberB = (await b.locator('.user-card-glow .user-name').textContent())?.trim() ?? '';
@@ -213,7 +240,38 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => {
   test.setTimeout(90000);
   if (created && a) {
+    let serverDeleted = false;
+    let attachmentCleanupFailed = false;
     try {
+      try {
+        const images = a.locator('img[alt="e2e.png"]');
+        const sources = await images.evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute('src') ?? ''),
+        );
+        const paths = sources.flatMap((source) => {
+          try {
+            const pathname = new URL(source).pathname;
+            const marker = '/object/sign/attachments/';
+            const index = pathname.indexOf(marker);
+            return index < 0 ? [] : [decodeURIComponent(pathname.slice(index + marker.length))];
+          } catch {
+            return [];
+          }
+        });
+        if (paths.length) {
+          const failed = await a.evaluate(async (items) => {
+            const modulePath = '/paradox-mujun/src/lib/supabase.ts';
+            const { getSupabase } = await import(/* @vite-ignore */ modulePath);
+            const { data, error } = await getSupabase().storage.from('attachments').remove(items);
+            return Boolean(error) || data.length !== items.length;
+          }, paths);
+          if (failed) attachmentCleanupFailed = true;
+        }
+      } catch {
+        attachmentCleanupFailed = true;
+      }
+      if (attachmentCleanupFailed)
+        process.stdout.write('LIMPEZA FALHOU: não foi possível excluir arquivo de teste.\n');
       currentStage = 'limpeza abrir servidor';
       await a.goto(`${app}#/channels/@me`);
       await a.getByRole('link', { name: serverName, exact: true }).click({ timeout: 30000 });
@@ -228,12 +286,15 @@ test.afterAll(async () => {
       await expect(a.getByRole('link', { name: serverName, exact: true })).toHaveCount(0, {
         timeout: 30000,
       });
+      serverDeleted = true;
       process.stdout.write('LIMPEZA: servidor temporário excluído.\n');
+      if (attachmentCleanupFailed) throw new Error('ETAPA: limpeza dos arquivos');
     } catch {
-      process.stdout.write(
-        `LIMPEZA FALHOU: servidor temporário ${serverName} pode precisar de exclusão manual. Etapa: ${currentStage}.\n`,
-      );
-      throw new Error('ETAPA: limpeza do servidor');
+      if (!serverDeleted)
+        process.stdout.write(
+          `LIMPEZA FALHOU: servidor temporário ${serverName} pode precisar de exclusão manual. Etapa: ${currentStage}.\n`,
+        );
+      throw new Error(serverDeleted ? 'ETAPA: limpeza dos arquivos' : 'ETAPA: limpeza do servidor');
     } finally {
       await contextB?.close();
       await contextA?.close();
@@ -280,10 +341,11 @@ scenario('2. Permissão para apagar mensagens', async () => {
   });
   await stage('enviar e apagar mensagem', async () => {
     const message = `Mensagem E2E ${Date.now()}`;
-    await a.locator('.composer input').fill(message);
+    await a.locator('.composer input:not([type=file])').fill(message);
     await a.getByRole('button', { name: 'Enviar mensagem' }).click();
     const row = b.locator('article.msg').filter({ hasText: message });
     await expect(row).toBeVisible({ timeout: 25000 });
+    await row.hover();
     await expect(row.getByRole('button', { name: 'Apagar' })).toBeVisible({ timeout: 25000 });
     await row.getByRole('button', { name: 'Apagar' }).click();
     await expect(a.locator('article.msg').filter({ hasText: message })).toHaveCount(0, {
@@ -314,12 +376,17 @@ scenario('3. Canal privado', async () => {
     await dialog.getByRole('button', { name: 'Canal privado' }).click();
     await expect(dialog.getByRole('button', { name: '@everyone' })).toBeVisible();
     await dialog.getByRole('button', { name: '@everyone' }).click();
-    await expect(dialog.getByRole('group', { name: 'Ver canais' }).getByRole('button', { name: 'Negar' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      dialog.getByRole('group', { name: 'Ver canais' }).getByRole('button', { name: 'Negar' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     await expect(b.getByRole('link', { name: 'secreto', exact: true })).toHaveCount(0, {
       timeout: 30000,
     });
     await expect(b.getByRole('alert')).toContainText('Você não tem mais acesso a este canal.');
-    await expect(b.getByRole('link', { name: 'geral', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(b.getByRole('link', { name: 'geral', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });
 
@@ -332,13 +399,13 @@ scenario('4. Castigo e remoção', async () => {
       await expect(b.locator('[aria-label="Membro em castigo"]').first()).toBeVisible({
         timeout: 25000,
       });
-      await expect(b.locator('.composer input')).toBeDisabled({ timeout: 25000 });
+      await expect(b.locator('.composer input:not([type=file])')).toBeDisabled({ timeout: 25000 });
     } finally {
       await card.getByLabel('Castigo').selectOption('remove');
     }
-    await expect(b.locator('.composer input')).toBeEnabled({ timeout: 25000 });
+    await expect(b.locator('.composer input:not([type=file])')).toBeEnabled({ timeout: 25000 });
     const message = `Retorno E2E ${Date.now()}`;
-    await b.locator('.composer input').fill(message);
+    await b.locator('.composer input:not([type=file])').fill(message);
     await b.getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(b.locator('article.msg').filter({ hasText: message })).toBeVisible();
   });
@@ -394,10 +461,82 @@ scenario('7. Banimento e desbanimento', async () => {
   });
 });
 
-test('Sete cenários do Lote 3', async () => {
+scenario('8. Reação ao vivo', async () => {
+  await stage('reagir a mensagem', async () => {
+    await closeSettings();
+    await a.getByRole('link', { name: 'geral', exact: true }).click();
+    await expect(a.getByRole('heading', { name: 'geral', exact: true })).toBeVisible();
+    const content = `Reacao E2E ${Date.now()}`;
+    await a.locator('.composer input:not([type=file])').fill(content);
+    await a.getByRole('button', { name: 'Enviar mensagem' }).click();
+    const rowA = a.locator('article.msg').filter({ hasText: content });
+    const rowB = b.locator('article.msg').filter({ hasText: content });
+    await expect(rowB).toBeVisible({ timeout: 25000 });
+    await rowA.hover();
+    await rowA.getByRole('button', { name: 'Reagir com 👍' }).click();
+    await expect(rowB.locator('.reaction')).toContainText('👍 1', { timeout: 25000 });
+  });
+});
+
+scenario('9. Imagem em tempo real', async () => {
+  await stage('enviar imagem', async () => {
+    const input = a.locator('input[type=file]');
+    await input.setInputFiles({
+      name: 'e2e.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXsAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
+    const content = `Imagem E2E ${Date.now()}`;
+    await a.locator('.composer input:not([type=file])').fill(content);
+    await a.getByRole('button', { name: 'Enviar mensagem' }).click();
+    const row = b.locator('article.msg').filter({ hasText: content });
+    await expect(row.getByRole('img', { name: 'e2e.png' })).toBeVisible({ timeout: 30000 });
+  });
+});
+
+scenario('10. Mensagem fixada', async () => {
+  await stage('fixar e verificar', async () => {
+    const content = `Fixada E2E ${Date.now()}`;
+    await a.locator('.composer input:not([type=file])').fill(content);
+    await a.getByRole('button', { name: 'Enviar mensagem' }).click();
+    const row = a.locator('article.msg').filter({ hasText: content });
+    await row.hover();
+    await row.getByRole('button', { name: 'Mais' }).click();
+    await row.getByRole('menuitem', { name: 'Fixar', exact: true }).click();
+    await b.getByRole('button', { name: 'Mensagens fixadas' }).click();
+    await expect(
+      b.getByRole('dialog', { name: 'Mensagens fixadas' }).getByText(content),
+    ).toBeVisible({ timeout: 25000 });
+    await b
+      .getByRole('dialog', { name: 'Mensagens fixadas' })
+      .getByRole('button', { name: 'Fechar' })
+      .click();
+  });
+});
+
+scenario('11. Menção destacada', async () => {
+  await stage('mencionar membro', async () => {
+    const marker = `Mencao E2E ${Date.now()}`;
+    await a.locator('.composer input:not([type=file])').fill(`${marker} @`);
+    await a
+      .getByRole('listbox', { name: 'Menções' })
+      .getByRole('option')
+      .filter({ hasText: memberB })
+      .click();
+    await a.getByRole('button', { name: 'Enviar mensagem' }).click();
+    const row = b.locator('article.msg').filter({ hasText: marker });
+    await expect(row).toHaveClass(/is-mentioned/, { timeout: 25000 });
+  });
+});
+
+test('Onze cenários dos Lotes 3 e 4', async () => {
   test.setTimeout(600000);
   let failures = 0;
   for (const [index, item] of scenarios.entries()) {
+    if (process.env.E2E_UNTIL && index + 1 > Number(process.env.E2E_UNTIL)) break;
     if (process.env.E2E_ONLY && Number(process.env.E2E_ONLY) !== index + 1) continue;
     diagnosticScenario = index + 1;
     try {
@@ -408,7 +547,8 @@ test('Sete cenários do Lote 3', async () => {
       process.stdout.write(`CENARIO ${index + 1}: FALHOU ${item.title} | etapa: ${currentStage}\n`);
     } finally {
       const editor = a.getByRole('dialog', { name: 'Editar #secreto' });
-      if (await editor.isVisible()) await editor.getByRole('button', { name: 'Fechar', exact: true }).first().click();
+      if (await editor.isVisible())
+        await editor.getByRole('button', { name: 'Fechar', exact: true }).first().click();
     }
   }
   if (failures) throw new Error('Um ou mais cenários falharam. Consulte as etapas acima.');

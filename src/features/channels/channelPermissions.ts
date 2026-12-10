@@ -13,8 +13,10 @@ export async function fetchChannelPermissions(channelId: string, userId: string)
       if (error) throw error;
       return data === true;
     };
-    const [canSend, canManage] = await Promise.all([check(3), check(32)]);
-    return { canSend, canManage };
+    const [canSend, canManage, canAttach, canReact, canPin, canMentionEveryone] = await Promise.all(
+      [check(3), check(32), check(7), check(9), check(64), check(16)],
+    );
+    return { canSend, canManage, canAttach, canReact, canPin, canMentionEveryone };
   } catch (error) {
     logSupabaseError('permissions.channel', error);
     throw new FriendlyError(
