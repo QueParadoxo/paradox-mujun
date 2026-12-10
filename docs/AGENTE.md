@@ -55,6 +55,7 @@ Abra o navegador ou tire prints apenas quando solicitado. Para acompanhar um dep
 | 1B-2 | `4ae456a` | Mensagens reais nos canais, paginação, edição, exclusão, respostas, digitação e presença em tempo real. |
 | 2 | `8b17981` | Amigos e mensagens diretas reais, presença e atualizações em tempo real. |
 | 3 | `f18d090`, `fae2e87`, `4e46e40`, `a230f24`, `6ecda31` | Cargos, permissões e moderação de servidores, correção de permissões ao vivo e testes E2E locais (`npm run test:e2e`). |
+| 4 | `367c047` | Reações, anexos, mensagens fixadas, Markdown e menções; testes E2E locais (`npm run test:e2e`). Pendências: após voltar ao servidor, canais podem exigir recarga; menções antigas podem permanecer no banco após edição, pois a política não permite removê-las; sugestões incluem cargos não mencionáveis; imagens de testes anteriores podem permanecer no armazenamento privado, inacessíveis após excluir o servidor. |
 
 ## Fila
 Aguarde o pedido de cada lote. Ordem prevista:
