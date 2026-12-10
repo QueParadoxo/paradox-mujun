@@ -305,6 +305,7 @@ scenario('3. Canal privado', async () => {
     await expect(b.getByRole('link', { name: 'secreto', exact: true })).toBeVisible({
       timeout: 25000,
     });
+    await b.getByRole('link', { name: 'secreto', exact: true }).click();
   });
   await stage('restringir canal', async () => {
     await a.getByRole('button', { name: 'Editar canal secreto' }).click();
@@ -317,6 +318,8 @@ scenario('3. Canal privado', async () => {
     await expect(b.getByRole('link', { name: 'secreto', exact: true })).toHaveCount(0, {
       timeout: 30000,
     });
+    await expect(b.getByRole('alert')).toContainText('Você não tem mais acesso a este canal.');
+    await expect(b.getByRole('link', { name: 'geral', exact: true })).toHaveAttribute('aria-current', 'page');
   });
 });
 

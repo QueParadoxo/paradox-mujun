@@ -18,6 +18,7 @@ import {
 } from './moderationApi';
 import { canManageRole, moderationActions } from './moderationModel';
 import { permissionGroups } from './permissionLabels';
+import { broadcastPermissionsChanged } from './permissionBroadcast';
 import { changeServerIcon, updateServer } from './serverApi';
 import { serverInitials, type ServerMember, type ServerSummary } from './serverModel';
 import { serverKeys, useServerMembers } from './useServers';
@@ -200,6 +201,7 @@ function Roles({ server, can }: { server: ServerSummary; can: Can }) {
     setError('');
     try {
       await fn();
+      await broadcastPermissionsChanged(server.id);
       await refresh();
     } catch (e) {
       setError(messageOf(e));
@@ -438,6 +440,7 @@ function Members({ server, can }: { server: ServerSummary; can: Can }) {
     setError('');
     try {
       await fn();
+      await broadcastPermissionsChanged(server.id);
       await client.invalidateQueries({ queryKey: serverKeys.members(userId, server.id) });
     } catch (e) {
       setError(messageOf(e));
@@ -640,6 +643,7 @@ export function ProfileMemberControls({
     setError('');
     try {
       await fn();
+      await broadcastPermissionsChanged(server.id);
       await client.invalidateQueries({ queryKey: serverKeys.members(userId, server.id) });
     } catch (e) {
       setError(messageOf(e));

@@ -8,6 +8,7 @@ import { loadOverrides, loadRoles, removeOverride, saveOverride } from '../serve
 import { getOverrideState, setOverrideState, type OverrideState } from '../servers/moderationModel';
 import { permissionGroups } from '../servers/permissionLabels';
 import { serverKeys, useServerMembers } from '../servers/useServers';
+import { broadcastPermissionsChanged } from '../servers/permissionBroadcast';
 import type { ServerChannel } from '../servers/serverModel';
 import './ChannelOverrides.css';
 
@@ -47,6 +48,7 @@ export function ChannelOverrides({
     setError('');
     try {
       await fn();
+      await broadcastPermissionsChanged(channel.serverId);
       await Promise.all([
         client.invalidateQueries({ queryKey: key }),
         client.invalidateQueries({ queryKey: serverKeys.structure(userId, channel.serverId) }),

@@ -120,7 +120,8 @@ export function useServerRealtime(serverId: string | undefined) {
       void client.invalidateQueries({ queryKey: ['management-roles', userId, serverId] });
     };
     const channel = db
-      .channel(`server-changes:${serverId}:${userId}`)
+      .channel(`server:${serverId}`, { config: { broadcast: { self: true } } })
+      .on('broadcast', { event: 'permissions-changed' }, refresh)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'roles', filter: `server_id=eq.${serverId}` },
@@ -151,7 +152,15 @@ export function useServerRealtime(serverId: string | undefined) {
       .subscribe((status, error) => {
         if (error) logSupabaseError(`realtime.server.${status}`, error);
       });
+    const onFocus = () => refresh();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
       void db.removeChannel(channel);
     };
   }, [client, serverId, userId]);

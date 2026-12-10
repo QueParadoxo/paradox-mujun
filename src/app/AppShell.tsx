@@ -137,9 +137,10 @@ export default function AppShell() {
       ? structure.data.channels.find((c) => c.id === channelId && c.type === 'text')
       : undefined;
   if (server && structure.data && !textChannel) {
-    const first = firstTextChannel(structure.data);
-    if (first) return <Navigate to={`/channels/${server.id}/${first.id}`} replace />;
-    if (channelId) return <Navigate to={`/channels/${server.id}`} replace />;
+    const first = structure.data.channels.find((c) => c.type === 'text' && c.name === 'geral') ?? firstTextChannel(structure.data);
+    const state = channelId ? { channelNotice: 'Você não tem mais acesso a este canal.' } : null;
+    if (first) return <Navigate to={`/channels/${server.id}/${first.id}`} replace state={state} />;
+    if (channelId) return <Navigate to={`/channels/${server.id}`} replace state={state} />;
   }
 
   const conversation = dmId ? conversations.find((d) => d.id === dmId) : undefined;
@@ -326,6 +327,15 @@ export default function AppShell() {
             type="button"
             onClick={() => void navigate(location.pathname, { replace: true, state: null })}
           >
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {typeof location.state?.channelNotice === 'string' && (
+        <div className="settings-alert" role="alert">
+          {location.state.channelNotice}{' '}
+          <button type="button" onClick={() => void navigate(location.pathname, { replace: true, state: null })}>
             Fechar
           </button>
         </div>
